@@ -1,0 +1,282 @@
+@import "tailwindcss";
+@import "@fontsource-variable/newsreader/opsz.css";
+@import "@fontsource-variable/newsreader/opsz-italic.css";
+@import "@fontsource-variable/instrument-sans/wdth.css";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* ---------------------------------------------------------------------------
+   THE READING ROOM — design tokens
+   Ink on paper, or paper on ink. Burgundy marks where you are; rust marks
+   how far you have come.
+--------------------------------------------------------------------------- */
+:root,
+[data-theme="dark"] {
+  --canvas: #101010;        /* near black — the room */
+  --surface: #171717;       /* deep charcoal — panels */
+  --raised: #1f1e1d;        /* lifted surfaces, inputs */
+  --ink: #f3efe8;           /* warm white */
+  --ink-soft: #d6d1c8;
+  --muted: #92908e;
+  --faint: #5d5b59;
+  --line: rgb(243 239 232 / 0.08);
+  --line-strong: rgb(243 239 232 / 0.16);
+  --wine: #672d3f;          /* burgundy */
+  --wine-ink: #b95c74;      /* burgundy, lifted just enough to read on dark */
+  --rust: #a65d46;          /* muted rust */
+  --rust-ink: #c97b62;
+  --danger: #c4584f;
+  --success: #7f9a76;
+  --shadow-cover: 0 1px 1px rgb(0 0 0 / 0.4), 0 10px 24px -6px rgb(0 0 0 / 0.65), 0 30px 60px -20px rgb(0 0 0 / 0.6);
+  --grain-opacity: 0.045;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --canvas: #f3efe8;
+  --surface: #ebe6dc;
+  --raised: #e4ded2;
+  --ink: #171717;
+  --ink-soft: #2e2c2a;
+  --muted: #6e6b67;
+  --faint: #a7a29b;
+  --line: rgb(23 23 23 / 0.09);
+  --line-strong: rgb(23 23 23 / 0.18);
+  --wine: #672d3f;
+  --wine-ink: #672d3f;
+  --rust: #a65d46;
+  --rust-ink: #8f4b36;
+  --danger: #a8402f;
+  --success: #4f6b48;
+  --shadow-cover: 0 1px 1px rgb(40 30 20 / 0.15), 0 10px 20px -8px rgb(40 30 20 / 0.35), 0 24px 48px -24px rgb(40 30 20 / 0.35);
+  --grain-opacity: 0.06;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-wine: var(--wine);
+  --color-wine-ink: var(--wine-ink);
+  --color-rust: var(--rust);
+  --color-rust-ink: var(--rust-ink);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-paper: #f3efe8;
+
+  --font-serif: "Newsreader Variable", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-xs: 2px;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-rise: rise 0.7s var(--ease-editorial) both;
+  --animate-fade: fade 0.5s ease both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+--------------------------------------------------------------------------- */
+@layer base {
+  html {
+    background: var(--canvas);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+    font-feature-settings: "ss01", "cv11";
+  }
+  /* A whisper of paper grain over the whole room. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  ::selection { background: color-mix(in srgb, var(--wine) 70%, transparent); color: #f3efe8; }
+  :focus-visible { outline: 1px solid var(--rust-ink); outline-offset: 3px; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  input, textarea, select { font: inherit; color: inherit; }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+}
+
+/* ---------------------------------------------------------------------------
+   Editorial primitives
+--------------------------------------------------------------------------- */
+@layer components {
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .display {
+    font-family: var(--font-serif);
+    font-weight: 380;
+    letter-spacing: -0.02em;
+    line-height: 0.98;
+    font-variation-settings: "opsz" 72;
+  }
+  .serif { font-family: var(--font-serif); font-variation-settings: "opsz" 24; }
+  .numeral { font-family: var(--font-serif); font-variant-numeric: lining-nums tabular-nums; font-variation-settings: "opsz" 72; }
+  .rule { height: 1px; background: var(--line); border: 0; }
+
+  /* Buttons: rectangular, typographic, quiet until touched. */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    height: 2.5rem; padding: 0 1.1rem;
+    font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.02em;
+    border-radius: 2px; border: 1px solid transparent;
+    transition: background-color .25s var(--ease-editorial), border-color .25s, color .25s, transform .25s var(--ease-editorial);
+    white-space: nowrap; user-select: none;
+  }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.45; }
+  .btn-primary { background: var(--ink); color: var(--canvas); }
+  .btn-primary:hover:not(:disabled) { background: var(--ink-soft); }
+  .btn-accent { background: var(--wine); color: #f3efe8; }
+  .btn-accent:hover:not(:disabled) { background: color-mix(in srgb, var(--wine) 85%, white); }
+  .btn-ghost { border-color: var(--line-strong); color: var(--ink); background: transparent; }
+  .btn-ghost:hover:not(:disabled) { border-color: var(--ink); }
+  .btn-quiet { color: var(--muted); padding: 0 0.6rem; }
+  .btn-quiet:hover:not(:disabled) { color: var(--ink); }
+  .btn-danger { border-color: color-mix(in srgb, var(--danger) 50%, transparent); color: var(--danger); }
+  .btn-danger:hover:not(:disabled) { background: var(--danger); color: #f3efe8; border-color: var(--danger); }
+  .btn-sm { height: 2rem; padding: 0 0.8rem; font-size: 0.75rem; }
+  .btn-icon { width: 2.5rem; padding: 0; }
+  .btn-icon.btn-sm { width: 2rem; }
+
+  /* Fields: underline only — like filling in a library card. */
+  .field {
+    width: 100%; background: transparent;
+    border: 0; border-bottom: 1px solid var(--line-strong);
+    padding: 0.6rem 0; font-size: 0.95rem; border-radius: 0;
+    transition: border-color .2s;
+  }
+  .field::placeholder { color: var(--faint); }
+  .field:focus { outline: none; border-color: var(--rust-ink); }
+  .field-box {
+    width: 100%; background: var(--raised); border: 1px solid var(--line);
+    padding: 0.7rem 0.85rem; font-size: 0.9rem; border-radius: 2px;
+  }
+  .field-box:focus { outline: none; border-color: var(--rust-ink); }
+  .label { display: block; margin-bottom: 0.15rem; }
+  select.field, select.field-box {
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%2392908e' stroke-width='1.2'><path d='M1 1l4 4 4-4'/></svg>");
+    background-repeat: no-repeat; background-position: right 0.25rem center; padding-right: 1.25rem;
+  }
+  select option { background: var(--surface); color: var(--ink); }
+
+  /* Segmented control */
+  .segmented { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 2px; }
+  .segmented > button { height: 2rem; padding: 0 0.75rem; font-size: 0.75rem; color: var(--muted); display: inline-flex; align-items: center; gap: .4rem; transition: color .2s, background-color .2s; }
+  .segmented > button + button { border-left: 1px solid var(--line-strong); }
+  .segmented > button[aria-pressed="true"] { background: var(--ink); color: var(--canvas); }
+  .segmented > button:hover:not([aria-pressed="true"]) { color: var(--ink); }
+
+  /* Chips for filters */
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    height: 1.9rem; padding: 0 0.8rem; border-radius: 999px;
+    font-size: 0.75rem; border: 1px solid var(--line-strong); color: var(--muted);
+    transition: all .2s;
+  }
+  .chip:hover { color: var(--ink); border-color: var(--ink); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
+
+  /* The book object */
+  .cover {
+    position: relative; overflow: hidden; border-radius: 1px 3px 3px 1px;
+    box-shadow: var(--shadow-cover);
+    background: var(--raised);
+  }
+  .cover::after {
+    /* spine fold + faint sheen */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / .28) 0, rgb(255 255 255 / .10) 1.2%, rgb(0 0 0 / .08) 3%, transparent 6%),
+      linear-gradient(180deg, rgb(255 255 255 / .05), transparent 30%);
+  }
+  .book-lift { transition: transform .5s var(--ease-editorial); }
+  .group:hover .book-lift { transform: translateY(-6px) rotate(-0.4deg); }
+
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px; background-position: 0 100%; background-repeat: no-repeat;
+    transition: background-size .4s var(--ease-editorial);
+  }
+  .link-underline:hover, .group:hover .link-underline { background-size: 100% 1px; }
+
+  .scroll-x { overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .scroll-x::-webkit-scrollbar { display: none; }
+
+  .safe-top { padding-top: env(safe-area-inset-top); }
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+}
+
+/* ---------------------------------------------------------------------------
+   pdf.js text layer (subset of pdf_viewer.css) — enables search & selection.
+--------------------------------------------------------------------------- */
+.textLayer {
+  position: absolute; text-align: initial; inset: 0; overflow: clip; opacity: 1;
+  line-height: 1; letter-spacing: normal; word-spacing: normal;
+  text-size-adjust: none; -webkit-text-size-adjust: none; forced-color-adjust: none;
+  transform-origin: 0 0; caret-color: CanvasText; z-index: 2;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.textLayer :is(span, br) {
+  color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%;
+}
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  z-index: 1; --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1; --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.textLayer .markedContent { display: contents; }
+.textLayer span[role="img"] { user-select: none; cursor: default; }
+.textLayer ::selection { background: rgb(166 93 70 / 0.35); color: transparent; }
+.textLayer br::selection { background: transparent; }
+.textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; user-select: none; }
+.textLayer.selecting .endOfContent { top: 0; }
+.textLayer .search-hit { background: rgb(214 164 60 / 0.45); border-radius: 2px; color: transparent; }
+.textLayer .search-hit.current { background: rgb(201 123 98 / 0.75); box-shadow: 0 0 0 2px rgb(201 123 98 / 0.5); }
+
+/* Reader page tints (applied to the rendered canvas, not the text). */
+.page-tint-dim canvas { filter: invert(0.9) hue-rotate(180deg) brightness(1.05) contrast(0.92); }
+.page-tint-sepia canvas { filter: sepia(0.35) saturate(0.9) brightness(0.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
