@@ -123,4 +123,6 @@ export interface Preferences {
   librarySort: LibrarySort;
   showEmptyCollections: boolean;
   defaultCollectionId: string | null;
+  /** Preferences format version (2 = Blue became the default theme). */
+  v?: number;
 }

@@ -13,7 +13,19 @@ export const DEFAULT_PREFERENCES: Preferences = {
   librarySort: 'added',
   showEmptyCollections: true,
   defaultCollectionId: null,
+  v: 2,
 };
+
+/**
+ * Version 1 saved every preference, including the old default theme (dark), the
+ * first time any setting changed. Drop that theme so Blue, the new default, applies.
+ */
+function upgrade(saved: Partial<Preferences>): Partial<Preferences> {
+  if ((saved.v ?? 1) >= 2) return saved;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { theme, ...rest } = saved;
+  return { ...rest, v: 2 };
+}
 
 const STORAGE_KEY = 'rr.preferences';
 const THEME_COLOR = { blue: '#f6f1ea', light: '#f3efe8', dark: '#101010' } as const;
@@ -28,7 +40,7 @@ const SettingsContext = createContext<SettingsState | null>(null);
 
 function readLocal(): Preferences {
   try {
-    return { ...DEFAULT_PREFERENCES, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') };
+    return { ...DEFAULT_PREFERENCES, ...upgrade(JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')) };
   } catch {
     return DEFAULT_PREFERENCES;
   }
@@ -45,13 +57,16 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const syncedFromProfile = useRef<string | null>(null);
   const saveTimer = useRef<number | undefined>(undefined);
 
-  // Adopt the preferences stored on the server once per sign-in.
+  // Adopt the preferences stored on the account whenever they change — the profile
+  // may arrive twice (cached copy first, then the fresh one from the server).
   useEffect(() => {
-    if (!profile || syncedFromProfile.current === profile.id) return;
-    syncedFromProfile.current = profile.id;
+    if (!profile) return;
+    const key = profile.id + ':' + JSON.stringify(profile.preferences ?? {});
+    if (syncedFromProfile.current === key) return;
+    syncedFromProfile.current = key;
     if (profile.preferences && Object.keys(profile.preferences).length) {
       setPrefs((p) => {
-        const merged = { ...p, ...profile.preferences };
+        const merged = { ...p, ...upgrade(profile.preferences) };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
         return merged;
       });
