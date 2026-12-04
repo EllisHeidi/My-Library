@@ -3,7 +3,7 @@ import type { Preferences } from '@/lib/types';
 import { useAuth } from './AuthContext';
 
 export const DEFAULT_PREFERENCES: Preferences = {
-  theme: 'dark',
+  theme: 'blue',
   readerTint: 'original',
   readerChrome: 'dark',
   readingMode: 'continuous',
@@ -16,11 +16,12 @@ export const DEFAULT_PREFERENCES: Preferences = {
 };
 
 const STORAGE_KEY = 'rr.preferences';
+const THEME_COLOR = { blue: '#f6f1ea', light: '#f3efe8', dark: '#101010' } as const;
 
 interface SettingsState {
   prefs: Preferences;
   setPref: <K extends keyof Preferences>(key: K, value: Preferences[K]) => void;
-  resolvedTheme: 'dark' | 'light';
+  resolvedTheme: 'blue' | 'dark' | 'light';
 }
 
 const SettingsContext = createContext<SettingsState | null>(null);
@@ -64,11 +65,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     return () => mq.removeEventListener('change', fn);
   }, []);
 
-  const resolvedTheme: 'dark' | 'light' = prefs.theme === 'system' ? (systemLight ? 'light' : 'dark') : prefs.theme;
+  const resolvedTheme: SettingsState['resolvedTheme'] = prefs.theme === 'system' ? (systemLight ? 'light' : 'dark') : prefs.theme;
 
   useEffect(() => {
     document.documentElement.dataset.theme = resolvedTheme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolvedTheme === 'light' ? '#f3efe8' : '#101010');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[resolvedTheme]);
   }, [resolvedTheme]);
 
   const setPref = useCallback<SettingsState['setPref']>(

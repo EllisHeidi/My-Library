@@ -105,7 +105,7 @@ export interface LibraryBook extends Book {
   collectionIds: string[];
 }
 
-export type ThemePreference = 'dark' | 'light' | 'system';
+export type ThemePreference = 'blue' | 'dark' | 'light' | 'system';
 export type ReaderTint = 'original' | 'sepia' | 'dim';
 export type ReadingMode = 'single' | 'continuous';
 export type ZoomPreference = 'fit-width' | 'fit-page' | '100' | '125' | '150';

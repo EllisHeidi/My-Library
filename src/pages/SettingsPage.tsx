@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, HardDrive, Moon, Monitor, Sun, Trash2, Upload } from 'lucide-react';
+import { Download, HardDrive, Moon, Monitor, Palette, Sun, Trash2, Upload } from 'lucide-react';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useLibrary } from '@/contexts/LibraryContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -48,9 +48,9 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: 
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative h-6 w-11 border transition-colors ${checked ? 'border-rust bg-rust' : 'border-line-strong bg-transparent'}`}
+      className={`relative h-6 w-11 rounded-[var(--btn-radius)] border transition-colors ${checked ? 'border-wine bg-wine' : 'border-line-strong bg-transparent'}`}
     >
-      <span className={`absolute top-0.5 h-[18px] w-[18px] bg-ink transition-transform duration-300 ${checked ? 'translate-x-[22px] !bg-paper' : 'translate-x-0.5'}`} />
+      <span className={`absolute top-0.5 left-0 h-[18px] w-[18px] rounded-[var(--btn-radius)] bg-ink transition-transform duration-300 ${checked ? 'translate-x-[22px] !bg-paper' : 'translate-x-0.5'}`} />
     </button>
   );
 }
@@ -174,6 +174,7 @@ export function SettingsPage() {
             value={prefs.theme}
             onChange={(v) => setPref('theme', v)}
             options={[
+              { value: 'blue', label: <><Palette size={12} /> Blue</> },
               { value: 'dark', label: <><Moon size={12} /> Dark</> },
               { value: 'light', label: <><Sun size={12} /> Light</> },
               { value: 'system', label: <><Monitor size={12} /> System</> },

@@ -66,7 +66,7 @@ export function AppLayout() {
   return (
     <div className="min-h-dvh lg:pl-[264px]">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] border-r border-line bg-canvas lg:block">
+      <aside className="sidebar-panel fixed inset-y-0 left-0 z-40 hidden w-[264px] overflow-hidden border-r border-line bg-[var(--sidebar-bg)] lg:block">
         <Sidebar />
       </aside>
 
@@ -90,7 +90,7 @@ export function AppLayout() {
           onClick={() => setDrawer(false)}
         />
         <aside
-          className={`absolute inset-y-0 left-0 w-[84%] max-w-[300px] border-r border-line bg-canvas safe-top transition-transform duration-500 ease-[var(--ease-editorial)] ${
+          className={`sidebar-panel absolute inset-y-0 left-0 w-[84%] max-w-[300px] overflow-hidden border-r border-line bg-[var(--sidebar-bg)] safe-top transition-transform duration-500 ease-[var(--ease-editorial)] ${
             drawer ? 'translate-x-0' : '-translate-x-full'
           }`}
         >

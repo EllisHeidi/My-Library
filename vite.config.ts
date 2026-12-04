@@ -25,8 +25,8 @@ export default defineConfig({
         display: 'standalone',
         display_override: ['window-controls-overlay', 'standalone'],
         orientation: 'any',
-        background_color: '#101010',
-        theme_color: '#101010',
+        background_color: '#f6f1ea',
+        theme_color: '#3c5a7c',
         categories: ['books', 'education', 'productivity'],
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },

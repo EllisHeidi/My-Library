@@ -29,7 +29,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
               className="block w-[14px] border-t border-line-strong"
               style={{
                 height: `${h * 2.2}px`,
-                background: ['#672d3f', '#1f1e1d', '#a65d46', '#2a2f2b', '#171717'][i % 5],
+                background: `var(--bind-${i % 5}-bg, ${['#672d3f', '#1f1e1d', '#a65d46', '#2a2f2b', '#171717'][i % 5]})`,
                 opacity: 0.55 + (i % 3) * 0.15,
               }}
             />

@@ -69,7 +69,10 @@ function hash(s: string) {
 }
 
 export function TypographicCover({ title, author, compact }: { title: string; author: string | null; compact?: boolean }) {
-  const b = BINDINGS[hash(title) % BINDINGS.length];
+  const i = hash(title) % BINDINGS.length;
+  const d = BINDINGS[i];
+  // Themes may re-bind the covers (see --bind-N-* in index.css).
+  const b = { bg: `var(--bind-${i}-bg, ${d.bg})`, ink: `var(--bind-${i}-ink, ${d.ink})`, rule: `var(--bind-${i}-rule, ${d.rule})` };
   return (
     <div className="absolute inset-0 flex flex-col justify-between p-[9%]" style={{ background: b.bg, color: b.ink }}>
       <div className="h-px w-1/3" style={{ background: b.rule }} />

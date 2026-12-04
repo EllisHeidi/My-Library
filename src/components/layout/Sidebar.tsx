@@ -38,7 +38,7 @@ function NavItem({ item, onNavigate }: { item: Item; onNavigate?: () => void }) 
       end={item.end}
       onClick={onNavigate}
       className={({ isActive }) =>
-        `group relative flex h-9 items-center gap-3.5 pr-2 pl-5 text-[13px] tracking-[0.01em] transition-colors duration-300 ${
+        `nav-item group relative flex h-9 items-center gap-3.5 pr-3 pl-5 text-[13px] tracking-[0.01em] transition-colors duration-300 ${
           isActive ? 'text-ink' : 'text-muted hover:text-ink'
         }`
       }
@@ -46,11 +46,11 @@ function NavItem({ item, onNavigate }: { item: Item; onNavigate?: () => void }) 
       {({ isActive }) => (
         <>
           <span
-            className={`absolute top-1/2 left-0 h-4 w-[2px] -translate-y-1/2 bg-wine-ink transition-all duration-500 ease-[var(--ease-editorial)] ${
+            className={`nav-indicator absolute top-1/2 left-0 h-4 w-[2px] -translate-y-1/2 bg-wine-ink transition-all duration-500 ease-[var(--ease-editorial)] ${
               isActive ? 'scale-y-100 opacity-100' : 'scale-y-0 opacity-0'
             }`}
           />
-          <Icon size={15} strokeWidth={isActive ? 1.8 : 1.4} className="shrink-0" />
+          <Icon size={17} strokeWidth={isActive ? 1.8 : 1.4} className="shrink-0" />
           <span className={`flex-1 transition-transform duration-300 ${isActive ? '' : 'group-hover:translate-x-0.5'}`}>
             {isActive ? <span className="serif text-[15px] italic">{item.label}</span> : item.label}
           </span>
@@ -89,11 +89,13 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <nav className="flex h-full flex-col" aria-label="Main">
-      <div className="px-5 pt-8 pb-8">
-        <NavLink to="/" onClick={onNavigate} aria-label="The Reading Room — home">
+      <div className="sidebar-brand px-5 pt-8 pb-7">
+        <NavLink to="/" onClick={onNavigate} aria-label="The Reading Room — home" className="sidebar-brand">
+          <BookOpen size={40} strokeWidth={1} className="only-blue mb-2" aria-hidden />
           <Wordmark />
         </NavLink>
-        <p className="mt-3 text-[10px] tracking-[0.2em] text-faint uppercase">A private library</p>
+        <p className="not-blue mt-3 text-[10px] tracking-[0.2em] text-faint uppercase">A private library</p>
+        <span className="only-blue block-blue mt-6 h-px w-full bg-line" />
       </div>
 
       <div className="px-5 pb-6">
@@ -110,13 +112,14 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <div className="flex-1 overflow-y-auto pb-6">
-        <p className="eyebrow mb-2 px-5 !text-[10px] !text-faint">Read</p>
-        <div className="mb-7">{read.map((i) => <NavItem key={i.to} item={i} onNavigate={onNavigate} />)}</div>
-        <p className="eyebrow mb-2 px-5 !text-[10px] !text-faint">Curate</p>
+        <p className="not-blue eyebrow mb-2 px-5 !text-[10px] !text-faint">Read</p>
+        <div className="mb-7 [[data-theme=blue]_&]:mb-1">{read.map((i) => <NavItem key={i.to} item={i} onNavigate={onNavigate} />)}</div>
+        <p className="not-blue eyebrow mb-2 px-5 !text-[10px] !text-faint">Curate</p>
         <div>{curate.map((i) => <NavItem key={i.to} item={i} onNavigate={onNavigate} />)}</div>
       </div>
 
-      <div className="border-t border-line pt-3 pb-5 safe-bottom">
+      <div className="relative border-t border-line pt-3 pb-5 safe-bottom [[data-theme=blue]_&]:pb-24">
+        <Landscape />
         {!online && (
           <p className="mb-2 flex items-center gap-2 px-5 text-[11px] text-rust-ink">
             <WifiOff size={12} /> Offline — reading from this device
@@ -128,12 +131,53 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             await signOut();
             navigate('/login', { replace: true });
           }}
-          className="group flex h-9 w-full items-center gap-3.5 pl-5 text-[13px] text-muted transition-colors hover:text-ink"
+          className="nav-item group relative flex h-9 w-full items-center gap-3.5 pl-5 text-[13px] text-muted transition-colors hover:text-ink"
         >
-          <LogOut size={15} strokeWidth={1.4} />
+          <LogOut size={17} strokeWidth={1.4} />
           <span className="transition-transform duration-300 group-hover:translate-x-0.5">Log out</span>
         </button>
       </div>
     </nav>
+  );
+}
+
+/** Line drawing of hills and pines at the foot of the Blue sidebar. */
+function Landscape() {
+  const pines = [
+    [22, 100, 26],
+    [34, 102, 20],
+    [46, 101, 32],
+    [58, 103, 18],
+    [212, 70, 16],
+    [222, 69, 12],
+  ];
+  return (
+    <svg
+      className="only-blue pointer-events-none absolute right-0 bottom-0 left-0 w-full opacity-40"
+      viewBox="0 0 264 120"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="0.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M0 96 C30 88 52 78 80 82 S130 96 160 86 S214 60 240 66 S258 74 264 72" />
+      <path d="M120 92 C150 80 170 62 196 54 C214 48 232 50 264 58" opacity=".7" />
+      <path d="M0 108 C40 100 80 104 120 100 S200 92 264 98" opacity=".8" />
+      <path d="M0 116 C60 112 140 114 264 110" opacity=".6" />
+      {pines.map(([x, base, h], i) => (
+        <g key={i}>
+          <path d={`M${x} ${base} V${base - h}`} />
+          {Array.from({ length: Math.round(h / 4) }, (_, j) => {
+            const y = base - h + 3 + j * 4;
+            const w = 1.5 + j * 1.1;
+            return <path key={j} d={`M${x - w} ${y + 2} L${x} ${y} L${x + w} ${y + 2}`} />;
+          })}
+        </g>
+      ))}
+      <path d="M96 36 c2 -2 4 -2 6 0 c2 -2 4 -2 6 0" opacity=".6" />
+      <path d="M116 28 c1.5 -1.5 3 -1.5 4.5 0 c1.5 -1.5 3 -1.5 4.5 0" opacity=".5" />
+    </svg>
   );
 }

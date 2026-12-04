@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="blue">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content="A private digital library." />
-    <meta name="theme-color" content="#101010" />
+    <meta name="theme-color" content="#f6f1ea" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -17,7 +17,7 @@
       // Apply the saved theme before first paint to avoid a flash.
       try {
         var p = JSON.parse(localStorage.getItem('rr.preferences') || '{}');
-        var t = p.theme === 'system' || !p.theme
+        var t = !p.theme ? 'blue' : p.theme === 'system'
           ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
           : p.theme;
         document.documentElement.dataset.theme = t;

@@ -53,6 +53,79 @@
   color-scheme: light;
 }
 
+/* Blue — cream paper, navy ink, a sky-blue wash. The default room. */
+[data-theme="blue"] {
+  --canvas: #f6f1ea;
+  --surface: #efe8de;
+  --raised: #fbf8f3;
+  --ink: #1e3452;
+  --ink-soft: #2c4566;
+  --muted: #66748a;
+  --faint: #a2abb8;
+  --line: rgb(30 52 82 / 0.1);
+  --line-strong: rgb(30 52 82 / 0.2);
+  --wine: #3c5a7c;          /* navy — primary actions */
+  --wine-ink: #34527a;
+  --rust: #7d9ec6;          /* sky blue — progress */
+  --rust-ink: #3f6593;
+  --danger: #a8402f;
+  --success: #4f6b48;
+  --shadow-cover: 0 1px 2px rgb(30 52 82 / 0.12), 0 10px 22px -8px rgb(30 52 82 / 0.3), 0 26px 50px -26px rgb(30 52 82 / 0.35);
+  --grain-opacity: 0.025;
+  --card-radius: 16px;
+  --btn-radius: 999px;
+  --box-radius: 10px;
+  --tile-a: #f1eadf;
+  --tile-b: #dce5ef;
+  --feature-bg: #3c5a7c;
+  --feature-ink: #f6f1ea;
+  --sidebar-bg: #3c5a7c;
+  /* cloth bindings for books without a cover image */
+  --bind-0-bg: #2f4a6b; --bind-0-ink: #f6f1ea; --bind-0-rule: #9fbbe0;
+  --bind-1-bg: #efe7da; --bind-1-ink: #1e3452; --bind-1-rule: #5a7fb4;
+  --bind-2-bg: #7d9ec6; --bind-2-ink: #f9f6f1; --bind-2-rule: #1e3452;
+  --bind-3-bg: #1e3452; --bind-3-ink: #e9eef6; --bind-3-rule: #7d9ec6;
+  --bind-4-bg: #dce5ef; --bind-4-ink: #1e3452; --bind-4-rule: #3c5a7c;
+  --bind-5-bg: #d9cfbf; --bind-5-ink: #1e3452; --bind-5-rule: #3c5a7c;
+  color-scheme: light;
+}
+
+/* Tokens shared by every theme unless the theme overrides them (zero specificity). */
+:where(:root) {
+  --card-radius: 2px;
+  --btn-radius: 2px;
+  --box-radius: 2px;
+  --tile-a: var(--surface);
+  --tile-b: var(--raised);
+  --feature-bg: var(--surface);
+  --feature-ink: var(--ink);
+  --sidebar-bg: var(--canvas);
+}
+[data-theme="dark"], [data-theme="light"] {
+  --card-radius: 2px;
+  --btn-radius: 2px;
+  --box-radius: 2px;
+  --tile-a: var(--surface);
+  --tile-b: var(--raised);
+  --feature-bg: var(--surface);
+  --feature-ink: var(--ink);
+  --sidebar-bg: var(--canvas);
+}
+[data-theme="light"] { --feature-bg: #1e1d1c; --feature-ink: #f3efe8; }
+
+/* The navy sidebar: inside it, "ink" becomes cream. */
+[data-theme="blue"] .sidebar-panel {
+  --ink: #f6f1ea;
+  --ink-soft: #e9e2d6;
+  --muted: rgb(246 241 234 / 0.78);
+  --faint: rgb(246 241 234 / 0.5);
+  --line: rgb(246 241 234 / 0.2);
+  --line-strong: rgb(246 241 234 / 0.32);
+  --wine-ink: #f6f1ea;
+  --rust-ink: #cfe0f3;
+  color: var(--ink);
+}
+
 @theme inline {
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -153,7 +226,7 @@
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
     height: 2.5rem; padding: 0 1.1rem;
     font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.02em;
-    border-radius: 2px; border: 1px solid transparent;
+    border-radius: var(--btn-radius); border: 1px solid transparent;
     transition: background-color .25s var(--ease-editorial), border-color .25s, color .25s, transform .25s var(--ease-editorial);
     white-space: nowrap; user-select: none;
   }
@@ -184,7 +257,7 @@
   .field:focus { outline: none; border-color: var(--rust-ink); }
   .field-box {
     width: 100%; background: var(--raised); border: 1px solid var(--line);
-    padding: 0.7rem 0.85rem; font-size: 0.9rem; border-radius: 2px;
+    padding: 0.7rem 0.85rem; font-size: 0.9rem; border-radius: var(--box-radius);
   }
   .field-box:focus { outline: none; border-color: var(--rust-ink); }
   .label { display: block; margin-bottom: 0.15rem; }
@@ -196,7 +269,7 @@
   select option { background: var(--surface); color: var(--ink); }
 
   /* Segmented control */
-  .segmented { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 2px; }
+  .segmented { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--btn-radius); overflow: hidden; }
   .segmented > button { height: 2rem; padding: 0 0.75rem; font-size: 0.75rem; color: var(--muted); display: inline-flex; align-items: center; gap: .4rem; transition: color .2s, background-color .2s; }
   .segmented > button + button { border-left: 1px solid var(--line-strong); }
   .segmented > button[aria-pressed="true"] { background: var(--ink); color: var(--canvas); }
@@ -241,6 +314,28 @@
   .safe-top { padding-top: env(safe-area-inset-top); }
   .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 }
+
+
+/* ---------------------------------------------------------------------------
+   Theme overrides — unlayered so they win over utility classes.
+--------------------------------------------------------------------------- */
+/* Theme-specific pieces of decoration. */
+.only-blue { display: none; }
+[data-theme="blue"] .only-blue { display: revert; }
+[data-theme="blue"] .not-blue { display: none; }
+
+/* Sidebar navigation, Blue theme: soft rounded highlight, serif labels. */
+[data-theme="blue"] .nav-item { margin: 1px 0.85rem; padding-left: 1rem; height: 2.6rem; border-radius: 12px; font-family: var(--font-serif); font-size: 16px; color: var(--ink); }
+[data-theme="blue"] .nav-item:hover { background: rgb(255 255 255 / 0.07); }
+[data-theme="blue"] .nav-item[aria-current="page"] { background: rgb(255 255 255 / 0.16); }
+[data-theme="blue"] .nav-item .nav-indicator { display: none; }
+[data-theme="blue"] .nav-item .italic { font-style: normal; font-size: 16px; }
+[data-theme="blue"] .sidebar-brand { display: flex; flex-direction: column; align-items: center; text-align: center; }
+[data-theme="blue"] .sidebar-brand .wordmark { align-items: center; }
+[data-theme="blue"] .sidebar-brand .wordmark-the { letter-spacing: 0.04em; text-transform: none; font-family: var(--font-serif); font-size: 15px; color: var(--ink); }
+[data-theme="blue"] .sidebar-brand .wordmark em { font-style: normal; }
+
+[data-theme="blue"] span.only-blue.block-blue { display: block; }
 
 /* ---------------------------------------------------------------------------
    pdf.js text layer (subset of pdf_viewer.css) — enables search & selection.

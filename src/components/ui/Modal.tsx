@@ -61,10 +61,10 @@ export function Modal({ open, onClose, title, eyebrow, children, footer, size = 
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 animate-fade bg-black/70 backdrop-blur-[2px]" onClick={() => !locked && onClose()} />
+      <div className="absolute inset-0 animate-fade bg-black/50 backdrop-blur-[2px]" onClick={() => !locked && onClose()} />
       <div
         ref={panel}
-        className={`relative flex max-h-[92dvh] w-full ${widths[size]} animate-rise flex-col border border-line-strong bg-surface shadow-2xl`}
+        className={`relative flex max-h-[92dvh] w-full ${widths[size]} animate-rise flex-col overflow-hidden border border-line-strong bg-surface shadow-2xl sm:rounded-[var(--card-radius)]`}
       >
         {(title || eyebrow) && (
           <header className="flex items-start justify-between gap-6 border-b border-line px-6 pt-6 pb-5 sm:px-8">
