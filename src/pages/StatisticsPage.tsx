@@ -166,9 +166,9 @@ export default function StatisticsPage() {
           {history.length ? (
             <ol>
               {history.map(([date, items]) => (
-                <li key={date} className="grid grid-cols-[5.5rem_1fr] gap-4 border-b border-line py-4">
+                <li key={date} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 border-b border-line py-4">
                   <p className="text-xs text-muted">{formatDate(date + 'T12:00', { weekday: 'short', day: 'numeric', month: 'short' })}</p>
-                  <ul className="space-y-1.5">
+                  <ul className="min-w-0 space-y-1.5">
                     {items.map((it) => {
                       const b = byId.get(it.book_id);
                       return (

@@ -63,7 +63,7 @@ export function BarChart({ bars, height = 160, unit, caption }: { bars: Bar[]; h
         ))}
       </div>
       <figcaption className="sr-only">{caption}</figcaption>
-      <table className="sr-only">
+      <div className="sr-only"><table>
         <caption>{caption}</caption>
         <tbody>
           {bars.map((b) => (
@@ -73,7 +73,7 @@ export function BarChart({ bars, height = 160, unit, caption }: { bars: Bar[]; h
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </figure>
   );
 }

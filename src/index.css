@@ -345,6 +345,13 @@
 
 [data-theme="blue"] span.only-blue.block-blue { display: block; }
 
+/* Touch screens: 16px text in fields stops iPhones zooming the page on focus,
+   and taps get no grey flash or 300ms delay. */
+@media (pointer: coarse) {
+  input:not([type=range]):not([type=checkbox]):not([type=radio]), textarea, select { font-size: 16px !important; }
+  button, a, [role=button] { touch-action: manipulation; }
+}
+
 /* ---------------------------------------------------------------------------
    pdf.js text layer (subset of pdf_viewer.css) — enables search & selection.
 --------------------------------------------------------------------------- */

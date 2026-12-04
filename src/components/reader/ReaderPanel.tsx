@@ -159,7 +159,7 @@ function Editable({ value, onSave, placeholder }: { value: string; onSave: (v: s
     return (
       <button className="group flex w-full items-start gap-2 text-left" onClick={() => (setDraft(value), setEditing(true))}>
         <span className={`flex-1 text-sm leading-relaxed whitespace-pre-line ${value ? 'text-ink-soft' : 'text-faint italic'}`}>{value || placeholder}</span>
-        <Pencil size={11} className="mt-1 shrink-0 text-faint opacity-0 group-hover:opacity-100" />
+        <Pencil size={11} className="mt-1 shrink-0 text-faint opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100" />
       </button>
     );
   return (

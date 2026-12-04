@@ -152,16 +152,16 @@ export function CoverDialog({ book, open, onClose }: { book: LibraryBook; open: 
     }
   };
 
-  const tabs: { id: Tab; label: string; icon: typeof Globe }[] = [
-    { id: 'online', label: 'Find online', icon: Globe },
-    { id: 'upload', label: 'Upload image', icon: ImagePlus },
-    { id: 'pdf', label: 'Page of the PDF', icon: FileText },
+  const tabs: { id: Tab; label: string; short: string; icon: typeof Globe }[] = [
+    { id: 'online', label: 'Find online', short: 'Online', icon: Globe },
+    { id: 'upload', label: 'Upload image', short: 'Upload', icon: ImagePlus },
+    { id: 'pdf', label: 'Page of the PDF', short: 'PDF page', icon: FileText },
   ];
 
   return (
     <Modal open={open} onClose={onClose} locked={busy} eyebrow={book.title} title={book.cover_url ? 'Change cover' : 'Add a cover'} size="xl">
-      <div className="grid gap-8 sm:grid-cols-[9rem_1fr]">
-        <div className="mx-auto w-32 space-y-3 sm:w-full">
+      <div className="grid gap-6 sm:grid-cols-[9rem_1fr] sm:gap-8">
+        <div className="mx-auto w-24 space-y-2 sm:w-full sm:space-y-3">
           <div className="relative">
             <BookCover book={book} />
             {busy && (
@@ -182,7 +182,8 @@ export function CoverDialog({ book, open, onClose }: { book: LibraryBook; open: 
           <div className="segmented mb-6 flex w-full sm:inline-flex sm:w-auto" role="tablist">
             {tabs.map((t) => (
               <button key={t.id} role="tab" aria-pressed={tab === t.id} aria-selected={tab === t.id} className="flex-1 justify-center whitespace-nowrap" onClick={() => setTab(t.id)}>
-                <t.icon size={12} /> {t.label}
+                <t.icon size={12} /> <span className="sm:hidden">{t.short}</span>
+                <span className="hidden sm:inline">{t.label}</span>
               </button>
             ))}
           </div>

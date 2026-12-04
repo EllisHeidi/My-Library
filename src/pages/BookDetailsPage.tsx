@@ -87,10 +87,10 @@ export function BookDetailsPage() {
         <ArrowLeft size={13} /> Back
       </button>
 
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-20">
+      <div className="grid gap-10 md:grid-cols-[minmax(0,280px)_1fr] md:gap-12 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-20">
         {/* The object */}
-        <div className="lg:sticky lg:top-12 lg:self-start">
-          <div className="group/cover relative mx-auto w-[64%] max-w-[380px] animate-rise lg:w-full">
+        <div className="md:sticky md:top-24 md:self-start lg:top-12">
+          <div className="group/cover relative mx-auto w-[60%] max-w-[380px] animate-rise md:w-full">
             <BookCover book={book} eager />
             <button
               onClick={() => setCoverOpen(true)}
@@ -132,7 +132,7 @@ export function BookDetailsPage() {
             {STATUS_LABEL[book.status]}
             {offline && <span className="text-faint">· Available offline</span>}
           </p>
-          <h1 className="display mb-5 text-5xl break-words sm:text-6xl xl:text-7xl">{book.title}</h1>
+          <h1 className="display mb-5 text-[2.5rem] leading-[1.02] break-words sm:text-6xl xl:text-7xl">{book.title}</h1>
           <p className="serif mb-12 text-2xl text-muted italic">{book.author || 'Author unknown'}</p>
 
           {started && (
@@ -243,7 +243,7 @@ export function BookDetailsPage() {
             {!bookmarks.length && !notes.length ? (
               <p className="serif text-lg text-muted">Bookmarks, highlights and notes you make while reading will collect here.</p>
             ) : (
-              <div className="grid gap-12 md:grid-cols-[1fr_2fr]">
+              <div className="grid gap-12 xl:grid-cols-[1fr_2fr]">
                 <div>
                   <p className="eyebrow mb-3">Bookmarks</p>
                   {bookmarks.length ? (

@@ -106,13 +106,13 @@ function Stat({ icon, value, label, to, tone }: { icon: ReactNode; value: number
   return (
     <Link
       to={to}
-      className={`${card} group flex flex-col justify-between gap-6 p-5 transition-transform duration-300 hover:-translate-y-0.5 sm:p-6`}
+      className={`${card} group flex flex-col justify-between gap-4 p-4 transition-transform duration-300 hover:-translate-y-0.5 sm:gap-6 sm:p-6`}
       style={{ background: tone === 'a' ? 'var(--tile-a)' : 'var(--tile-b)' }}
     >
       <span className="text-ink">{icon}</span>
       <span>
-        <span className="numeral block text-4xl leading-none text-ink">{value.toLocaleString('en-GB')}</span>
-        <span className="serif mt-2 block text-[17px] text-ink-soft">{label}</span>
+        <span className="numeral block text-3xl leading-none text-ink sm:text-4xl">{value.toLocaleString('en-GB')}</span>
+        <span className="serif mt-1.5 block text-[15px] leading-snug text-ink-soft sm:mt-2 sm:text-[17px]">{label}</span>
       </span>
     </Link>
   );
@@ -122,18 +122,18 @@ function Featured({ book }: { book: LibraryBook }) {
   const pct = Number(book.progress?.progress_percentage ?? 0);
   return (
     <section
-      className={`${card} relative grid items-center gap-7 overflow-hidden p-6 sm:grid-cols-[minmax(0,190px)_1fr] sm:gap-10 sm:p-10`}
+      className={`${card} relative grid items-center gap-6 overflow-hidden p-6 sm:grid-cols-[minmax(0,170px)_1fr] sm:gap-10 sm:p-10 lg:grid-cols-[minmax(0,190px)_1fr]`}
       style={{ background: 'var(--feature-bg)', color: 'var(--feature-ink)' }}
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[.07]" style={{ background: 'linear-gradient(115deg, transparent 40%, #fff 40%, #fff 52%, transparent 52%, transparent 60%, #fff 60%, #fff 64%, transparent 64%)' }} />
-      <Link to={`/read/${book.id}`} className="group relative mx-auto block w-[48%] max-w-[190px] sm:w-full">
+      <Link to={`/read/${book.id}`} className="group relative mx-auto block w-[42%] max-w-[190px] sm:w-full">
         <div className="book-lift">
           <BookCover book={book} eager />
         </div>
       </Link>
       <div className="relative min-w-0">
         <p className="serif mb-3 text-lg opacity-85">Currently Reading</p>
-        <h2 className="display mb-2 text-4xl sm:text-5xl">{book.title}</h2>
+        <h2 className="display mb-2 text-[2rem] leading-[1.05] sm:text-5xl">{book.title}</h2>
         {book.author && <p className="serif mb-7 text-xl opacity-85">{book.author}</p>}
         <div className="mb-3 flex max-w-md items-center gap-5">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
@@ -201,7 +201,7 @@ export function HomePage() {
     <div className="space-y-12 sm:space-y-14">
       {/* Masthead */}
       <header className="relative -mx-5 -mt-10 overflow-hidden px-5 pt-10 pb-4 sm:-mx-8 sm:px-8 lg:-mx-14 lg:-mt-16 lg:px-14 lg:pt-14">
-        <div className="pointer-events-none absolute top-0 right-0 hidden h-full w-[46%] max-w-[560px] md:block">
+        <div className="pointer-events-none absolute top-0 right-0 hidden h-full w-[40%] max-w-[520px] xl:block">
           <div className="only-blue h-full w-full">
             <StillLife />
           </div>
@@ -209,14 +209,14 @@ export function HomePage() {
         <div className="relative flex items-start justify-between gap-6">
           <div className="animate-rise">
             <p className="serif mb-3 text-xl text-ink-soft">{greeting()}</p>
-            <h1 className="display text-[2.9rem] leading-[1.02] sm:text-6xl lg:text-7xl">
+            <h1 className="display text-[2.35rem] leading-[1.04] sm:text-6xl lg:text-7xl">
               Welcome to your
               <br />
               Reading Room.
             </h1>
             <span className="mt-7 block h-[2px] w-16 bg-ink" />
           </div>
-          <div className="flex shrink-0 items-center gap-5 rounded-full md:bg-canvas/70 md:py-1 md:pr-1 md:pl-4 md:backdrop-blur-sm">
+          <div className="flex shrink-0 items-center gap-5 rounded-full xl:bg-canvas/70 xl:py-1 xl:pr-1 xl:pl-4 xl:backdrop-blur-sm">
             <p className="serif hidden items-center gap-2 text-[17px] text-ink sm:flex">
               <CalendarDays size={18} strokeWidth={1.4} />
               {now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}
@@ -241,7 +241,7 @@ export function HomePage() {
         <>
           <div className="grid animate-rise gap-5 xl:grid-cols-[1.45fr_1fr]" style={{ animationDelay: '80ms' }}>
             {reading[0] ? <Featured book={reading[0]} /> : <NothingOpen />}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <Stat tone="a" icon={<BookOpen size={26} strokeWidth={1.3} />} value={books.length} label="Total Books" to="/library" />
               <Stat tone="b" icon={<BookOpen size={26} strokeWidth={1.3} />} value={reading.length} label="Currently Reading" to="/reading" />
               <Stat tone="a" icon={<CircleCheck size={26} strokeWidth={1.3} />} value={finished} label="Completed" to="/finished" />
