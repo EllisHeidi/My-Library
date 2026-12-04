@@ -585,7 +585,8 @@ export default function ReaderPage() {
   const turnRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   // Page-by-page and nothing to pan sideways: horizontal swipes turn pages.
-  const pagesFit = mode === 'single' && box.w > 0 && estimate.w * scale * (spread ? 2 : 1) + (narrow ? 12 : 96) <= box.w + 2;
+  const fitsWidth = box.w > 0 && estimate.w * scale * (mode === 'single' && spread ? 2 : 1) + (narrow ? 12 : 96) <= box.w + 2;
+  const pagesFit = mode === 'single' && fitsWidth;
   const resetDrag = (animate: boolean) => {
     const el = turnRef.current;
     if (!el) return;
@@ -650,6 +651,27 @@ export default function ReaderPage() {
       if (showChrome && !pinned) setChrome(false);
       else poke();
     }
+  };
+
+  // Swipes everywhere else (scroll mode, or zoomed in): a quick sideways flick turns the
+  // page, unless the page itself can still pan that way. Touch events are used because the
+  // browser cancels pointer events once it starts scrolling.
+  const flick = useRef<{ x: number; y: number; t: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    flick.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const s = flick.current;
+    flick.current = null;
+    if (!s || pagesFit || e.touches.length) return;
+    const p = e.changedTouches[0];
+    const dx = p.clientX - s.x;
+    const dy = p.clientY - s.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - s.t > 600) return;
+    if (!window.getSelection()?.isCollapsed) return;
+    const sc = scrollRef.current;
+    const canPan = !!sc && (dx < 0 ? sc.scrollLeft + sc.clientWidth < sc.scrollWidth - 2 : sc.scrollLeft > 2);
+    if (!canPan) turn(dx < 0 ? 1 : -1);
   };
 
   // ------------------------------------------------------------------ render
@@ -821,7 +843,9 @@ export default function ReaderPage() {
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerCancel}
-          style={{ touchAction: mode === 'single' && pagesFit ? 'pan-y pinch-zoom' : undefined }}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+          style={{ touchAction: fitsWidth ? 'pan-y pinch-zoom' : undefined }}
           className={`relative flex-1 overflow-auto overscroll-contain ${tint === 'dim' ? 'page-tint-dim' : tint === 'sepia' ? 'page-tint-sepia' : ''}`}
         >
           {loadState === 'loading' && (

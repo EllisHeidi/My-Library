@@ -39,9 +39,9 @@ function Avatar() {
     <Link
       to="/profile"
       aria-label="Your profile"
-      className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--feature-bg)] text-[var(--feature-ink)] transition-transform hover:scale-105"
+      className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full sm:h-16 sm:w-16 bg-[var(--feature-bg)] text-[var(--feature-ink)] transition-transform hover:scale-105"
     >
-      {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <UserRound size={22} strokeWidth={1.5} />}
+      {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <UserRound size={28} strokeWidth={1.4} />}
     </Link>
   );
 }
