@@ -87,9 +87,9 @@ export function BookDetailsPage() {
         <ArrowLeft size={13} /> Back
       </button>
 
-      <div className="grid gap-10 md:grid-cols-[minmax(0,280px)_1fr] md:gap-12 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-20">
+      <div className="grid gap-10 md:grid-cols-[minmax(0,260px)_1fr] md:gap-12 xl:grid-cols-[minmax(0,340px)_1fr] xl:gap-16 2xl:grid-cols-[minmax(0,380px)_1fr] 2xl:gap-20">
         {/* The object */}
-        <div className="md:sticky md:top-24 md:self-start lg:top-12">
+        <div className="md:sticky md:top-24 md:self-start lg:top-10">
           <div className="group/cover relative mx-auto w-[60%] max-w-[380px] animate-rise md:w-full">
             <BookCover book={book} eager />
             <button

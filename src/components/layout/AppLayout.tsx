@@ -64,9 +64,9 @@ export function AppLayout() {
   }, [openDialog]);
 
   return (
-    <div className="min-h-dvh lg:pl-[264px]">
+    <div className="min-h-dvh lg:pl-[240px] xl:pl-[264px]">
       {/* Desktop sidebar */}
-      <aside className="sidebar-panel fixed inset-y-0 left-0 z-40 hidden w-[264px] overflow-hidden border-r border-line bg-[var(--sidebar-bg)] lg:block">
+      <aside className="sidebar-panel fixed inset-y-0 left-0 z-40 hidden w-[240px] overflow-hidden xl:w-[264px] border-r border-line bg-[var(--sidebar-bg)] lg:block">
         <Sidebar />
       </aside>
 
@@ -109,7 +109,7 @@ export function AppLayout() {
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-[1480px] px-5 pt-10 pb-24 sm:px-8 lg:px-14 lg:pt-16">
+      <main className="mx-auto w-full max-w-[1480px] px-5 pt-10 pb-24 sm:px-8 lg:px-10 lg:pt-12 xl:px-14 xl:pt-16">
         <Outlet />
       </main>
 

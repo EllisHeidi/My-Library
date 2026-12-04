@@ -117,6 +117,8 @@ export interface Preferences {
   readerTint: ReaderTint;
   readerChrome: 'dark' | 'light';
   readingMode: ReadingMode;
+  /** Show two facing pages in page-by-page mode on wide, landscape screens. */
+  spread?: boolean;
   defaultZoom: ZoomPreference;
   rememberPosition: boolean;
   libraryLayout: LibraryLayout;

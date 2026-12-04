@@ -200,7 +200,7 @@ export function HomePage() {
   return (
     <div className="space-y-12 sm:space-y-14">
       {/* Masthead */}
-      <header className="relative -mx-5 -mt-10 overflow-hidden px-5 pt-10 pb-4 sm:-mx-8 sm:px-8 lg:-mx-14 lg:-mt-16 lg:px-14 lg:pt-14">
+      <header className="relative -mx-5 -mt-10 overflow-hidden px-5 pt-10 pb-4 sm:-mx-8 sm:px-8 lg:-mx-10 lg:-mt-12 lg:px-10 lg:pt-12 xl:-mx-14 xl:-mt-16 xl:px-14 xl:pt-14">
         <div className="pointer-events-none absolute top-0 right-0 hidden h-full w-[40%] max-w-[520px] xl:block">
           <div className="only-blue h-full w-full">
             <StillLife />

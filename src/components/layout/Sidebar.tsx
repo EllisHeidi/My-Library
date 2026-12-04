@@ -87,16 +87,16 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <nav className="flex h-full flex-col" aria-label="Main">
-      <div className="sidebar-brand px-5 pt-8 pb-7">
+      <div className="sidebar-head sidebar-brand px-5 pt-8 pb-7">
         <NavLink to="/" onClick={onNavigate} aria-label="The Reading Room — home" className="sidebar-brand">
-          <BookOpen size={40} strokeWidth={1} className="only-blue mb-2" aria-hidden />
+          <BookOpen size={40} strokeWidth={1} className="sidebar-brand-icon only-blue mb-2" aria-hidden />
           <Wordmark />
         </NavLink>
-        <p className="not-blue mt-3 text-[11.5px] tracking-[0.2em] text-faint uppercase">A private library</p>
+        <p className="sidebar-tagline not-blue mt-3 text-[11.5px] tracking-[0.2em] text-faint uppercase">A private library</p>
         <span className="only-blue block-blue mt-6 h-px w-full bg-line" />
       </div>
 
-      <div className="px-5 pb-6">
+      <div className="sidebar-add px-5 pb-6">
         <button
           className="btn btn-ghost w-full justify-between"
           onClick={() => {
@@ -109,14 +109,14 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto pb-6">
-        <p className="not-blue eyebrow mb-2 px-5 !text-[11.5px] !text-faint">Read</p>
-        <div className="mb-7 [[data-theme=blue]_&]:mb-1">{read.map((i) => <NavItem key={i.to} item={i} onNavigate={onNavigate} />)}</div>
-        <p className="not-blue eyebrow mb-2 px-5 !text-[11.5px] !text-faint">Curate</p>
+      <div className="sidebar-nav flex-1 overflow-y-auto pb-6">
+        <p className="sidebar-label not-blue eyebrow mb-2 px-5 !text-[11.5px] !text-faint">Read</p>
+        <div className="sidebar-group mb-7 [[data-theme=blue]_&]:mb-1">{read.map((i) => <NavItem key={i.to} item={i} onNavigate={onNavigate} />)}</div>
+        <p className="sidebar-label not-blue eyebrow mb-2 px-5 !text-[11.5px] !text-faint">Curate</p>
         <div>{curate.map((i) => <NavItem key={i.to} item={i} onNavigate={onNavigate} />)}</div>
       </div>
 
-      <div className="relative border-t border-line pt-3 pb-5 safe-bottom [[data-theme=blue]_&]:pb-24">
+      <div className="sidebar-foot relative border-t border-line pt-3 pb-5 safe-bottom [[data-theme=blue]_&]:pb-24">
         <Landscape />
         {!online && (
           <p className="mb-2 flex items-center gap-2 px-5 text-[12.5px] text-rust-ink">
@@ -151,7 +151,7 @@ function Landscape() {
   ];
   return (
     <svg
-      className="only-blue pointer-events-none absolute right-0 bottom-0 left-0 w-full opacity-40"
+      className="sidebar-landscape only-blue pointer-events-none absolute right-0 bottom-0 left-0 w-full opacity-40"
       viewBox="0 0 264 120"
       fill="none"
       stroke="currentColor"

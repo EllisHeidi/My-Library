@@ -184,15 +184,19 @@ export default function ReaderPage() {
   }, [loadState]);
 
   const narrow = box.w < 640;
+  // Two facing pages, like an open book, in page-by-page mode on a wide landscape screen.
+  const spread = mode === 'single' && prefs.spread !== false && !narrow && box.w >= 820 && box.w > box.h * 1.1 && numPages > 1;
   const scale = useMemo(() => {
     if (!box.w) return 1;
     const padX = narrow ? 12 : 96;
     const padY = narrow ? 24 : 120;
+    // A spread always fits the screen (both pages fully visible) unless a zoom % is chosen.
+    if (spread && typeof zoom !== 'number') return Math.min((box.w - padX) / 2 / estimate.w, (box.h - padY) / estimate.h);
     const fitWidth = Math.min(box.w - padX, MAX_FIT_WIDTH_PX) / estimate.w;
     if (zoom === 'fit-width') return fitWidth;
     if (zoom === 'fit-page') return Math.min(fitWidth, (box.h - padY) / estimate.h);
     return (zoom / 100) * CSS_UNITS;
-  }, [box, estimate, zoom, narrow]);
+  }, [box, estimate, zoom, narrow, spread]);
   const percent = Math.round((scale / CSS_UNITS) * 100);
 
   const zoomBy = (dir: 1 | -1) => {
@@ -223,6 +227,25 @@ export default function ReaderPage() {
       else scrollRef.current?.scrollTo({ top: 0 });
     },
     [numPages, mode, scrollToPage],
+  );
+
+  // Which pages are on screen in page-by-page mode. In a spread the first page sits
+  // alone on the right (like a cover), then 2–3, 4–5 …
+  const spreadLeft = page <= 1 ? 1 : page % 2 === 0 ? page : page - 1;
+  const shownPages = !spread ? [page] : page <= 1 ? [1] : [spreadLeft, spreadLeft + 1].filter((n) => n <= numPages);
+  const lastShown = mode === 'single' ? shownPages[shownPages.length - 1] : page;
+
+  const [turnDir, setTurnDir] = useState<1 | -1 | 0>(0);
+  /** Turn one page (or one spread) forwards or back, with the page-turn animation. */
+  const turn = useCallback(
+    (dir: 1 | -1) => {
+      if (!numPages) return;
+      const target = !spread || mode !== 'single' ? page + dir : dir > 0 ? (page <= 1 ? 2 : spreadLeft + 2) : spreadLeft <= 2 ? 1 : spreadLeft - 2;
+      if (target < 1 || target > numPages) return;
+      setTurnDir(dir);
+      goTo(target);
+    },
+    [numPages, spread, mode, page, spreadLeft, goTo],
   );
 
   // Keep the reading position when zoom or mode changes.
@@ -295,6 +318,8 @@ export default function ReaderPage() {
   // (persist itself changes every time progress is applied — depending on it would loop).
   const persistRef = useRef(persist);
   persistRef.current = persist;
+  const progressPageRef = useRef(lastShown);
+  progressPageRef.current = lastShown;
 
   // Debounced save whenever the page changes (one request after you settle, not one per page).
   useEffect(() => {
@@ -311,7 +336,7 @@ export default function ReaderPage() {
     }
     if (page === initialPage.current && !pendingPages.current) return;
     clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(() => persistRef.current(page), 2000);
+    saveTimer.current = window.setTimeout(() => persistRef.current(progressPageRef.current), 2000);
   }, [page, ready]);
 
   // Time actually spent reading (visible tab, recent interaction).
@@ -325,7 +350,7 @@ export default function ReaderPage() {
 
   // Save immediately when leaving the page or backgrounding the app.
   const pageRef = useRef(page);
-  pageRef.current = page;
+  pageRef.current = lastShown;
   useEffect(() => {
     if (!ready) return;
     const flush = () => {
@@ -492,13 +517,13 @@ export default function ReaderPage() {
         case 'j':
           if (mode === 'single' || e.key !== 'PageDown') {
             e.preventDefault();
-            goTo(page + 1);
+            turn(1);
           }
           break;
         case ' ':
           if (mode === 'single') {
             e.preventDefault();
-            goTo(page + (e.shiftKey ? -1 : 1));
+            turn(e.shiftKey ? -1 : 1);
           }
           break;
         case 'ArrowLeft':
@@ -506,7 +531,7 @@ export default function ReaderPage() {
         case 'k':
           if (mode === 'single' || e.key !== 'PageUp') {
             e.preventDefault();
-            goTo(page - 1);
+            turn(-1);
           }
           break;
         case 'Home':
@@ -553,12 +578,47 @@ export default function ReaderPage() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, mode, page, numPages, goTo, toggleBookmark, toggleFullscreen, panel, settingsOpen, selection, percent]);
+  }, [ready, mode, page, numPages, goTo, turn, toggleBookmark, toggleFullscreen, panel, settingsOpen, selection, percent]);
 
   // ------------------------------------------------------------------ touch: swipe & tap
   const touch = useRef<{ x: number; y: number; t: number } | null>(null);
+  const turnRef = useRef<HTMLDivElement>(null);
+  const dragging = useRef(false);
+  // Page-by-page and nothing to pan sideways: horizontal swipes turn pages.
+  const pagesFit = mode === 'single' && box.w > 0 && estimate.w * scale * (spread ? 2 : 1) + (narrow ? 12 : 96) <= box.w + 2;
+  const resetDrag = (animate: boolean) => {
+    const el = turnRef.current;
+    if (!el) return;
+    el.style.transition = animate ? 'transform .32s cubic-bezier(.22,1,.36,1), box-shadow .32s' : 'none';
+    el.style.transform = '';
+    el.style.removeProperty('--turn-shade');
+  };
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse') touch.current = { x: e.clientX, y: e.clientY, t: Date.now() };
+    dragging.current = false;
+  };
+  // The page follows your finger, tilting slightly like a leaf being turned.
+  const onPointerMove = (e: React.PointerEvent) => {
+    const s = touch.current;
+    const el = turnRef.current;
+    if (!s || !el || e.pointerType === 'mouse' || !pagesFit) return;
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    if (!dragging.current) {
+      if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.3 || !window.getSelection()?.isCollapsed) return;
+      dragging.current = true;
+    }
+    const atEdge = (dx > 0 && page <= 1) || (dx < 0 && lastShown >= numPages);
+    const d = atEdge ? dx * 0.2 : dx;
+    el.style.transition = 'none';
+    el.style.transformOrigin = d < 0 ? 'left center' : 'right center';
+    el.style.transform = `perspective(2400px) translateX(${d}px) rotateY(${clamp(d / 22, -16, 16)}deg)`;
+    el.style.setProperty('--turn-shade', String(Math.min(Math.abs(d) / 600, 0.35)));
+  };
+  const onPointerCancel = () => {
+    touch.current = null;
+    if (dragging.current) resetDrag(true);
+    dragging.current = false;
   };
   const onPointerUp = (e: React.PointerEvent) => {
     const s = touch.current;
@@ -566,11 +626,25 @@ export default function ReaderPage() {
     if (!s || e.pointerType === 'mouse') return;
     const dx = e.clientX - s.x;
     const dy = e.clientY - s.y;
+    if (dragging.current) {
+      dragging.current = false;
+      const dir: 1 | -1 = dx < 0 ? 1 : -1;
+      const fast = Math.abs(dx) / Math.max(1, Date.now() - s.t) > 0.45;
+      const blocked = (dir < 0 && page <= 1) || (dir > 0 && lastShown >= numPages);
+      const el = turnRef.current;
+      if (el && !blocked && (Math.abs(dx) > 70 || fast)) {
+        // Let the page fly off in the direction of the swipe, then show the next one.
+        el.style.transition = 'transform .2s ease-in, opacity .2s ease-in';
+        el.style.transform = `perspective(2400px) translateX(${dir > 0 ? -45 : 45}%) rotateY(${dir > 0 ? -24 : 24}deg)`;
+        el.style.opacity = '0';
+        window.setTimeout(() => turn(dir), 170);
+      } else resetDrag(true);
+      return;
+    }
     const hasSelection = !window.getSelection()?.isCollapsed;
     if (hasSelection) return;
-    const fits = mode === 'single' && (scrollRef.current?.scrollWidth ?? 0) <= (scrollRef.current?.clientWidth ?? 0) + 2;
-    if (fits && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - s.t < 600) {
-      goTo(page + (dx < 0 ? 1 : -1));
+    if (pagesFit && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - s.t < 600) {
+      turn(dx < 0 ? 1 : -1);
     } else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
       // A tap toggles the controls.
       if (showChrome && !pinned) setChrome(false);
@@ -657,10 +731,21 @@ export default function ReaderPage() {
                         <div className="segmented w-full">
                           {(['single', 'continuous'] as const).map((m) => (
                             <button key={m} className="flex-1 justify-center capitalize" aria-pressed={mode === m} onClick={() => (setMode(m), setPref('readingMode', m))}>
-                              {m === 'single' ? 'Single page' : 'Continuous'}
+                              {m === 'single' ? 'Page by page' : 'Continuous'}
                             </button>
                           ))}
                         </div>
+                        {mode === 'single' && (
+                          <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 text-[13px] text-ink-soft">
+                            Two pages side by side when the screen is wide
+                            <input
+                              type="checkbox"
+                              className="h-4 w-4 shrink-0 accent-[var(--rust)]"
+                              checked={prefs.spread !== false}
+                              onChange={(e) => setPref('spread', e.target.checked)}
+                            />
+                          </label>
+                        )}
                       </div>
                       <div>
                         <p className="eyebrow mb-2">Zoom · {percent}%</p>
@@ -733,7 +818,10 @@ export default function ReaderPage() {
           ref={scrollRef}
           onScroll={onScroll}
           onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
+          style={{ touchAction: mode === 'single' && pagesFit ? 'pan-y pinch-zoom' : undefined }}
           className={`relative flex-1 overflow-auto overscroll-contain ${tint === 'dim' ? 'page-tint-dim' : tint === 'sepia' ? 'page-tint-sepia' : ''}`}
         >
           {loadState === 'loading' && (
@@ -767,8 +855,36 @@ export default function ReaderPage() {
               ref={listRef}
               className={`mx-auto flex w-max min-w-full flex-col items-center ${narrow ? 'px-1.5' : 'px-12'} ${mode === 'single' ? 'min-h-full justify-center py-20' : 'pt-20 pb-28'}`}
             >
-              {(mode === 'single' ? [page] : Array.from({ length: doc.numPages }, (_, i) => i + 1)).map((n) => (
-                <div key={mode === 'single' ? 'single' : n} data-wrapper={n} className={mode === 'continuous' ? (narrow ? 'pb-2' : 'pb-6') : ''}>
+              {mode === 'single' ? (
+                <div
+                  ref={turnRef}
+                  key={shownPages.join('-')}
+                  className={`book-leaf flex items-start ${spread ? 'is-spread' : ''} ${turnDir > 0 ? 'page-turn-next' : turnDir < 0 ? 'page-turn-prev' : ''}`}
+                  style={spread && shownPages.length === 1 ? (shownPages[0] === 1 ? { marginLeft: estimate.w * scale } : { marginRight: estimate.w * scale }) : undefined}
+                >
+                  {shownPages.map((n, i) => (
+                    <div
+                      key={n}
+                      data-wrapper={n}
+                      className={`relative ${spread ? (shownPages.length === 1 ? (n === 1 ? 'leaf-right' : 'leaf-left') : i === 0 ? 'leaf-left' : 'leaf-right') : 'leaf-single'}`}
+                    >
+                      <PdfPage
+                        doc={doc}
+                        pageNumber={n}
+                        scale={scale}
+                        estimate={estimate}
+                        active
+                        query={query}
+                        highlights={highlightsByPage.get(n) ?? emptyNotes}
+                        onHighlightClick={onHighlightClick}
+                        bookmarked={bookmarkedPages.has(n)}
+                      />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+              Array.from({ length: doc.numPages }, (_, i) => i + 1).map((n) => (
+                <div key={n} data-wrapper={n} className={narrow ? 'pb-2' : 'pb-6'}>
                   <PdfPage
                     doc={doc}
                     pageNumber={n}
@@ -781,7 +897,8 @@ export default function ReaderPage() {
                     bookmarked={bookmarkedPages.has(n)}
                   />
                 </div>
-              ))}
+              ))
+              )}
             </div>
           )}
         </div>
@@ -791,7 +908,7 @@ export default function ReaderPage() {
           <>
             <button
               aria-label="Previous page"
-              onClick={() => goTo(page - 1)}
+              onClick={() => turn(-1)}
               disabled={page <= 1}
               className={`absolute top-1/2 left-3 z-20 -translate-y-1/2 p-3 text-muted transition-opacity hover:text-ink disabled:opacity-0 ${showChrome ? 'opacity-100' : 'opacity-0'}`}
             >
@@ -799,8 +916,8 @@ export default function ReaderPage() {
             </button>
             <button
               aria-label="Next page"
-              onClick={() => goTo(page + 1)}
-              disabled={page >= numPages}
+              onClick={() => turn(1)}
+              disabled={lastShown >= numPages}
               className={`absolute top-1/2 right-3 z-20 -translate-y-1/2 p-3 text-muted transition-opacity hover:text-ink disabled:opacity-0 ${showChrome ? 'opacity-100' : 'opacity-0'}`}
             >
               <ChevronRight size={28} strokeWidth={1} />
@@ -818,7 +935,7 @@ export default function ReaderPage() {
             }`}
           >
             <div className="flex h-14 items-center gap-3 px-3 sm:h-16 sm:gap-5 sm:px-6">
-              <button className="btn btn-quiet btn-icon btn-sm" onClick={() => goTo(page - 1)} disabled={page <= 1} aria-label="Previous page">
+              <button className="btn btn-quiet btn-icon btn-sm" onClick={() => turn(-1)} disabled={page <= 1} aria-label="Previous page">
                 <ChevronLeft size={18} />
               </button>
               <input
@@ -850,7 +967,7 @@ export default function ReaderPage() {
                 <span className="numeral text-muted">/ {numPages}</span>
               </form>
               <span className="numeral hidden w-10 text-right text-xs text-faint sm:block">{Math.round(pct)}%</span>
-              <button className="btn btn-quiet btn-icon btn-sm" onClick={() => goTo(page + 1)} disabled={page >= numPages} aria-label="Next page">
+              <button className="btn btn-quiet btn-icon btn-sm" onClick={() => turn(1)} disabled={lastShown >= numPages} aria-label="Next page">
                 <ChevronRight size={18} />
               </button>
             </div>

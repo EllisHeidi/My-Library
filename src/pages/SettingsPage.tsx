@@ -19,7 +19,7 @@ import type { LibraryLayout, LibrarySort, ReaderTint, ReadingMode, ZoomPreferenc
 
 function Section({ id, title, kicker, children }: { id: string; title: string; kicker: string; children: ReactNode }) {
   return (
-    <section id={id} className="grid scroll-mt-24 gap-8 border-t border-line py-12 lg:grid-cols-[16rem_1fr] lg:gap-16">
+    <section id={id} className="grid scroll-mt-24 gap-8 border-t border-line py-12 xl:grid-cols-[14rem_1fr] xl:gap-12 2xl:grid-cols-[16rem_1fr] 2xl:gap-16">
       <div>
         <p className="eyebrow mb-2">{kicker}</p>
         <h2 className="display text-3xl">{title}</h2>
@@ -31,7 +31,7 @@ function Section({ id, title, kicker, children }: { id: string; title: string; k
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
       <div>
         <p className="text-sm text-ink">{label}</p>
         {hint && <p className="mt-1 text-xs leading-relaxed text-muted">{hint}</p>}
