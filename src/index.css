@@ -7,7 +7,7 @@
 
 /* ---------------------------------------------------------------------------
    THE READING ROOM — design tokens
-   Ink on paper, or paper on ink. Burgundy marks where you are; rust marks
+   Ink on paper, or paper on ink. Navy marks where you are; sky blue marks
    how far you have come.
 --------------------------------------------------------------------------- */
 :root,
@@ -21,10 +21,10 @@
   --faint: #5d5b59;
   --line: rgb(243 239 232 / 0.08);
   --line-strong: rgb(243 239 232 / 0.16);
-  --wine: #672d3f;          /* burgundy */
-  --wine-ink: #b95c74;      /* burgundy, lifted just enough to read on dark */
-  --rust: #a65d46;          /* muted rust */
-  --rust-ink: #c97b62;
+  --wine: #3c5a7c;          /* navy — matches the Blue room */
+  --wine-ink: #9dbbe0;      /* soft sky blue, bright enough to read on dark */
+  --rust: #6f93bf;          /* sky blue — progress */
+  --rust-ink: #a9c4e6;
   --danger: #c4584f;
   --success: #7f9a76;
   --shadow-cover: 0 1px 1px rgb(0 0 0 / 0.4), 0 10px 24px -6px rgb(0 0 0 / 0.65), 0 30px 60px -20px rgb(0 0 0 / 0.6);
@@ -112,6 +112,15 @@
   --sidebar-bg: var(--canvas);
 }
 [data-theme="light"] { --feature-bg: #1e1d1c; --feature-ink: #f3efe8; }
+/* Dark: covers without artwork are bound in deep blues to match the accents. */
+[data-theme="dark"] {
+  --bind-0-bg: #2f4a6b; --bind-0-ink: #f3efe8; --bind-0-rule: #9fbbe0;
+  --bind-1-bg: #1f1e1d; --bind-1-ink: #f3efe8; --bind-1-rule: #7d9ec6;
+  --bind-2-bg: #7d9ec6; --bind-2-ink: #101010; --bind-2-rule: #101010;
+  --bind-3-bg: #1e3452; --bind-3-ink: #e9eef6; --bind-3-rule: #7d9ec6;
+  --bind-4-bg: #4a6a92; --bind-4-ink: #f3efe8; --bind-4-rule: #cfe0f3;
+  --bind-5-bg: #26313f; --bind-5-ink: #e9eef6; --bind-5-rule: #9dbbe0;
+}
 
 /* The navy sidebar: inside it, "ink" becomes cream. */
 [data-theme="blue"] .sidebar-panel {
