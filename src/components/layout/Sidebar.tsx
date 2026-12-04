@@ -8,7 +8,6 @@ import {
   Home,
   Library,
   LogOut,
-  NotebookPen,
   Plus,
   Settings,
   Bookmark,
@@ -54,7 +53,7 @@ function NavItem({ item, onNavigate }: { item: Item; onNavigate?: () => void }) 
           <span className={`flex-1 transition-transform duration-300 ${isActive ? '' : 'group-hover:translate-x-0.5'}`}>
             {isActive ? <span className="serif text-[15px] italic">{item.label}</span> : item.label}
           </span>
-          {item.count !== undefined && item.count > 0 && <span className="numeral text-[11px] text-faint">{item.count}</span>}
+          {item.count !== undefined && item.count > 0 && <span className="numeral text-[12.5px] text-faint">{item.count}</span>}
         </>
       )}
     </NavLink>
@@ -79,7 +78,6 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   ];
   const curate: Item[] = [
     { to: '/collections', label: 'Collections', icon: BookMarked, count: collections.length },
-    { to: '/journal', label: 'Reading Journal', icon: NotebookPen },
     { to: '/statistics', label: 'Statistics', icon: BarChart3 },
   ];
   const account: Item[] = [
@@ -94,7 +92,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <BookOpen size={40} strokeWidth={1} className="only-blue mb-2" aria-hidden />
           <Wordmark />
         </NavLink>
-        <p className="not-blue mt-3 text-[10px] tracking-[0.2em] text-faint uppercase">A private library</p>
+        <p className="not-blue mt-3 text-[11.5px] tracking-[0.2em] text-faint uppercase">A private library</p>
         <span className="only-blue block-blue mt-6 h-px w-full bg-line" />
       </div>
 
@@ -112,16 +110,16 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <div className="flex-1 overflow-y-auto pb-6">
-        <p className="not-blue eyebrow mb-2 px-5 !text-[10px] !text-faint">Read</p>
+        <p className="not-blue eyebrow mb-2 px-5 !text-[11.5px] !text-faint">Read</p>
         <div className="mb-7 [[data-theme=blue]_&]:mb-1">{read.map((i) => <NavItem key={i.to} item={i} onNavigate={onNavigate} />)}</div>
-        <p className="not-blue eyebrow mb-2 px-5 !text-[10px] !text-faint">Curate</p>
+        <p className="not-blue eyebrow mb-2 px-5 !text-[11.5px] !text-faint">Curate</p>
         <div>{curate.map((i) => <NavItem key={i.to} item={i} onNavigate={onNavigate} />)}</div>
       </div>
 
       <div className="relative border-t border-line pt-3 pb-5 safe-bottom [[data-theme=blue]_&]:pb-24">
         <Landscape />
         {!online && (
-          <p className="mb-2 flex items-center gap-2 px-5 text-[11px] text-rust-ink">
+          <p className="mb-2 flex items-center gap-2 px-5 text-[12.5px] text-rust-ink">
             <WifiOff size={12} /> Offline — reading from this device
           </p>
         )}

@@ -114,7 +114,7 @@ function SearchTab({ doc, query, setQuery, goTo, page }: Pick<Props, 'doc' | 'qu
             onChange={(e) => setInput(e.target.value)}
           />
         </div>
-        <div className="mt-3 flex items-center justify-between text-[11px] text-muted">
+        <div className="mt-3 flex items-center justify-between text-[12.5px] text-muted">
           <span>
             {progress !== null ? (
               <span className="flex items-center gap-2">
@@ -269,7 +269,7 @@ export function ReaderPanel(props: Props) {
                 {saving && <Spinner size={12} />} Add to page {page}
               </button>
             </div>
-            <p className="mt-3 flex items-center gap-1.5 text-[11px] text-faint">
+            <p className="mt-3 flex items-center gap-1.5 text-[12.5px] text-faint">
               <Highlighter size={11} /> Tip: select text on the page to highlight it.
             </p>
           </form>
@@ -281,7 +281,7 @@ export function ReaderPanel(props: Props) {
                 key={n.id}
                 className={`border-b border-line px-6 py-4 ${props.focusNoteId === n.id ? 'bg-raised' : n.page_number === page ? 'bg-raised/50' : ''}`}
               >
-                <div className="mb-2 flex items-center justify-between text-[11px] tracking-[0.12em] text-faint uppercase">
+                <div className="mb-2 flex items-center justify-between text-[12.5px] tracking-[0.12em] text-faint uppercase">
                   <span className="flex items-center gap-2">
                     {n.kind === 'highlight' && <span className="h-2 w-2 rounded-full" style={{ background: n.color ?? '#d6a43c' }} />}
                     {KIND_LABEL[n.kind]}

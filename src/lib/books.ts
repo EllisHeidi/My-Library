@@ -21,11 +21,11 @@ export async function replaceCover(book: Pick<Book, 'id' | 'user_id' | 'cover_ur
   return path;
 }
 
-/** Regenerate a cover from page 1 of the stored PDF. */
-export async function coverFromPdfBlob(pdf: Blob): Promise<Blob> {
+/** Make a cover from a page of the stored PDF (page 1 unless told otherwise). */
+export async function coverFromPdfBlob(pdf: Blob, pageNumber = 1): Promise<Blob> {
   const doc = await openPdf({ data: await pdf.arrayBuffer() }).promise;
   try {
-    return await renderPageToBlob(doc, 1, 720);
+    return await renderPageToBlob(doc, Math.min(Math.max(1, pageNumber), doc.numPages), 720);
   } finally {
     await doc.loadingTask.destroy();
   }

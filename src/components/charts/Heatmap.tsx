@@ -39,7 +39,7 @@ export function Heatmap({ days, weeks = 26 }: { days: Map<string, { pages: numbe
     <div className="relative">
       <div className="scroll-x pb-2">
         <div className="min-w-[640px]">
-          <div className="relative mb-2 h-3 text-[10px] text-faint">
+          <div className="relative mb-2 h-3 text-[11.5px] text-faint">
             {months.map((m) => (
               <span key={m.col} className="absolute" style={{ left: `${(m.col / cols.length) * 100}%` }}>
                 {m.label}
@@ -70,7 +70,7 @@ export function Heatmap({ days, weeks = 26 }: { days: Map<string, { pages: numbe
           </div>
         </div>
       </div>
-      <div className="mt-3 flex items-center justify-end gap-1.5 text-[10px] text-faint">
+      <div className="mt-3 flex items-center justify-end gap-1.5 text-[11.5px] text-faint">
         Less {fill.map((f, i) => <span key={i} className="h-2.5 w-2.5 rounded-[2px]" style={{ background: f }} />)} More
       </div>
       {hover && (

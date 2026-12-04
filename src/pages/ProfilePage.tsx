@@ -174,7 +174,7 @@ export function ProfilePage() {
             ].map(([k, v]) => (
               <div key={k} className="border-r border-b border-line p-5">
                 <dd className="numeral text-3xl">{Number(v).toLocaleString('en-GB')}</dd>
-                <dt className="eyebrow mt-2 !text-[10px]">{k}</dt>
+                <dt className="eyebrow mt-2 !text-[11.5px]">{k}</dt>
               </div>
             ))}
           </dl>

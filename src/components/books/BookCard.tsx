@@ -37,7 +37,7 @@ export function BookCard({ book, index = 0 }: { book: LibraryBook; index?: numbe
         <div className="book-lift relative">
           <BookCover book={book} />
           {book.status === 'finished' && (
-            <span className="absolute top-2 left-3 bg-canvas/85 px-1.5 py-0.5 text-[9px] font-medium tracking-[0.18em] text-ink uppercase backdrop-blur">
+            <span className="absolute top-2 left-3 bg-canvas/85 px-1.5 py-0.5 text-[10.5px] font-medium tracking-[0.18em] text-ink uppercase backdrop-blur">
               Read
             </span>
           )}
@@ -62,7 +62,7 @@ export function BookCard({ book, index = 0 }: { book: LibraryBook; index?: numbe
       {book.status === 'reading' && (
         <div className="mt-3 flex items-center gap-3">
           <ProgressLine value={pct} />
-          <span className="numeral shrink-0 text-[11px] text-muted">{Math.round(pct)}%</span>
+          <span className="numeral shrink-0 text-[12.5px] text-muted">{Math.round(pct)}%</span>
         </div>
       )}
     </article>
@@ -91,12 +91,12 @@ export function BookRow({ book, collectionNames }: { book: LibraryBook; collecti
         {book.status === 'reading' ? (
           <div className="flex items-center gap-3">
             <ProgressLine value={pct} />
-            <span className="numeral text-[11px] text-muted">{Math.round(pct)}%</span>
+            <span className="numeral text-[12.5px] text-muted">{Math.round(pct)}%</span>
           </div>
         ) : (
           <span className={`eyebrow !tracking-[0.14em] ${book.status === 'finished' ? '!text-rust-ink' : ''}`}>{STATUS_LABEL[book.status]}</span>
         )}
-        <p className="mt-1 text-[11px] text-faint">{book.progress ? formatRelative(book.progress.last_read_at) : ''}</p>
+        <p className="mt-1 text-[12.5px] text-faint">{book.progress ? formatRelative(book.progress.last_read_at) : ''}</p>
       </div>
       <div className="flex items-center gap-3">
         {offlineIds.has(book.id) && (

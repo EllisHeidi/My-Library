@@ -67,7 +67,7 @@ function UploadRow({ item }: { item: UploadItem }) {
           ) : (
             <p className="truncate text-sm text-muted">{item.meta.author || 'Unknown author'}</p>
           )}
-          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-faint">
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-faint">
             <span className="max-w-[14rem] truncate">{item.file.name}</span>
             <span>{formatBytes(item.file.size)}</span>
             {item.totalPages > 0 && <span>{item.totalPages} pages</span>}

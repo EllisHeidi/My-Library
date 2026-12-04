@@ -90,7 +90,7 @@ export function CollectionsPage() {
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="numeral text-2xl">{list.length}</p>
-                    <p className="eyebrow !text-[10px]">{list.length === 1 ? 'book' : 'books'}</p>
+                    <p className="eyebrow !text-[11.5px]">{list.length === 1 ? 'book' : 'books'}</p>
                   </div>
                 </div>
                 <ArrowUpRight size={14} className="mt-3 text-faint transition-colors group-hover:text-ink" />

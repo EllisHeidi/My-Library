@@ -116,7 +116,7 @@ export default function StatisticsPage() {
         {figures.map((f) => (
           <div key={f.label} className="border-r border-b border-line px-5 py-7">
             <p className="numeral text-4xl sm:text-5xl">{f.value}</p>
-            <p className="eyebrow mt-3 !text-[10px]">{f.label}</p>
+            <p className="eyebrow mt-3 !text-[11.5px]">{f.label}</p>
           </div>
         ))}
       </section>
@@ -152,7 +152,7 @@ export default function StatisticsPage() {
                     <BookCover book={b} />
                   </div>
                   <p className="serif mt-3 line-clamp-2 text-sm leading-snug">{b.title}</p>
-                  <p className="mt-1 text-[11px] text-faint">{formatDate(b.progress?.completed_at ?? b.progress?.last_read_at, { month: 'short', year: 'numeric' })}</p>
+                  <p className="mt-1 text-[12.5px] text-faint">{formatDate(b.progress?.completed_at ?? b.progress?.last_read_at, { month: 'short', year: 'numeric' })}</p>
                 </Link>
               ))}
             </div>

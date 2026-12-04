@@ -623,7 +623,7 @@ export default function ReaderPage() {
             </button>
             <div className="min-w-0 flex-1">
               <p className="serif truncate text-base leading-tight sm:text-lg">{book.title}</p>
-              {book.author && <p className="truncate text-[11px] tracking-wide text-muted">{book.author}</p>}
+              {book.author && <p className="truncate text-[12.5px] tracking-wide text-muted">{book.author}</p>}
             </div>
             <div className="flex items-center">
               <button className="btn btn-quiet btn-icon" aria-label="Search in book (/)" title="Search ( / )" onClick={() => setPanel(panel === 'search' ? null : 'search')}>
@@ -692,7 +692,7 @@ export default function ReaderPage() {
                             <button
                               key={v}
                               onClick={() => setPref('readerTint', v)}
-                              className={`flex h-14 flex-col items-center justify-center gap-0.5 border text-[11px] transition-colors ${tint === v ? 'border-rust-ink' : 'border-line-strong hover:border-ink'}`}
+                              className={`flex h-14 flex-col items-center justify-center gap-0.5 border text-[12.5px] transition-colors ${tint === v ? 'border-rust-ink' : 'border-line-strong hover:border-ink'}`}
                               style={{ background: bg, color: fg }}
                               aria-pressed={tint === v}
                             >
@@ -712,7 +712,7 @@ export default function ReaderPage() {
                           ))}
                         </div>
                       </div>
-                      <p className="border-t border-line pt-4 text-[11px] leading-relaxed text-faint">
+                      <p className="border-t border-line pt-4 text-[12.5px] leading-relaxed text-faint">
                         Keys: ← → pages · + − zoom · B bookmark · N notes · / search · F fullscreen · M layout
                       </p>
                     </div>

@@ -1,7 +1,7 @@
 # The Reading Room
 
 A private, single-reader digital library. Upload PDFs, read them in an immersive
-reader, keep bookmarks, highlights and a reading journal, and pick up exactly where
+reader, keep bookmarks, highlights and notes, and pick up exactly where
 you left off on any device — online or offline.
 
 **Stack:** React 19 · TypeScript · Vite · Tailwind CSS 4 · Supabase (Auth, Postgres, Storage) · pdf.js · PWA (Workbox) · Vercel
@@ -55,7 +55,7 @@ supabase/migrations/20261203000000_initial_schema.sql
 | `collections` | Your shelves (names unique, case-insensitive) |
 | `book_collections` | Many-to-many links (unique per book + collection) |
 | `bookmarks` | Page bookmarks with an optional description (unique per page) |
-| `notes` | Page notes, highlights (with page-relative rectangles), quotes, ideas and journal reflections |
+| `notes` | Page notes, highlights (with page-relative rectangles) and quotes |
 | `reading_activity` | Pages and time read per book per day (powers Statistics) |
 
 Child tables reference books and collections through **composite foreign keys**
@@ -179,7 +179,8 @@ npm run dev                  # http://localhost:5173
 checked (extension, MIME type, `%PDF-` signature, size). pdf.js reads its title,
 author, subject, creation year and page count, and renders page 1 as the cover. You
 can edit everything, add a custom cover, assign collections and mark favourites
-before saving. If any step fails after the PDF is uploaded, the uploaded files are
+before saving. Covers can be changed later from the book page (**Change cover**): search
+Open Library, upload or paste an image, or use any page of the PDF. If any step fails after the PDF is uploaded, the uploaded files are
 removed again, so storage and database never drift apart.
 
 **Reading.** pdf.js renders each page to a HiDPI canvas with a selectable text layer.
@@ -236,6 +237,9 @@ a storage usage check, and a clean-up for stray files left by interrupted upload
   and note kinds; client-side validation of every form and file.
 - **Device data:** signing out flushes unsynced progress, then deletes this device's
   downloaded books, cached library and signed-URL cache.
+- **Cover search:** *Change cover → Find online* searches Open Library (openlibrary.org).
+  Only the words in the search box are sent, and only when you open that tab or press
+  Search. The chosen image is copied into your private `covers` bucket.
 - **Headers:** `X-Frame-Options: DENY`, `nosniff`, a strict referrer policy and a
   permissions policy, set via `vercel.json`. The site is marked `noindex`.
 
@@ -249,7 +253,7 @@ src/
   hooks/        annotations · activity · online state · document title
   lib/          supabase client · storage (signed URLs, TUS) · pdf · offline (IndexedDB)
                 sync (progress & activity) · backup · books · images · format · types
-  pages/        Home · Library · Book details · Reader · Collections · Journal
+  pages/        Home · Library · Book details · Reader · Collections
                 Statistics · Settings · Profile · auth/
 supabase/
   migrations/   schema, RLS, functions, buckets, storage policies

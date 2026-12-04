@@ -412,7 +412,7 @@ export function SettingsPage() {
             ].map(([k, v]) => (
               <div key={k} className="border-r border-b border-line p-4">
                 <p className="numeral text-2xl">{v}</p>
-                <p className="eyebrow mt-1 !text-[10px]">{k}</p>
+                <p className="eyebrow mt-1 !text-[11.5px]">{k}</p>
               </div>
             ))}
           </div>

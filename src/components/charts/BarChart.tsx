@@ -21,7 +21,7 @@ export function BarChart({ bars, height = 160, unit, caption }: { bars: Bar[]; h
       <div className="relative flex items-end gap-[2px]" style={{ height }} onMouseLeave={() => setActive(null)}>
         {/* quiet gridline at the max */}
         <div className="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed border-line" />
-        <span className="numeral pointer-events-none absolute -top-5 right-0 text-[10px] text-faint">
+        <span className="numeral pointer-events-none absolute -top-5 right-0 text-[11.5px] text-faint">
           {max.toLocaleString('en-GB')} {unit}
         </span>
         {bars.map((b, i) => {
@@ -57,7 +57,7 @@ export function BarChart({ bars, height = 160, unit, caption }: { bars: Bar[]; h
       </div>
       <div className="mt-2 flex gap-[2px] border-t border-line-strong pt-2">
         {bars.map((b) => (
-          <span key={b.key} className="flex-1 text-center text-[10px] text-faint">
+          <span key={b.key} className="flex-1 text-center text-[11.5px] text-faint">
             {b.label}
           </span>
         ))}

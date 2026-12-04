@@ -20,7 +20,6 @@ import { LibraryPage } from './pages/LibraryPage';
 import { BookDetailsPage } from './pages/BookDetailsPage';
 import { CollectionsPage } from './pages/CollectionsPage';
 import { CollectionDetailPage } from './pages/CollectionDetailPage';
-import { JournalPage } from './pages/JournalPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -82,7 +81,6 @@ function PrivateApp() {
                 <Route path="books/:id" element={<BookDetailsPage />} />
                 <Route path="collections" element={<CollectionsPage />} />
                 <Route path="collections/:id" element={<CollectionDetailPage />} />
-                <Route path="journal" element={<JournalPage />} />
                 <Route path="statistics" element={<StatisticsPage />} />
                 <Route path="settings" element={<SettingsPage />} />
                 <Route path="profile" element={<ProfilePage />} />

@@ -58,12 +58,12 @@
   --canvas: #f6f1ea;
   --surface: #efe8de;
   --raised: #fbf8f3;
-  --ink: #1e3452;
-  --ink-soft: #2c4566;
-  --muted: #66748a;
-  --faint: #a2abb8;
-  --line: rgb(30 52 82 / 0.1);
-  --line-strong: rgb(30 52 82 / 0.2);
+  --ink: #1a1a1a;           /* near-black text for easy reading */
+  --ink-soft: #2b2b2b;
+  --muted: #4a4a4a;         /* secondary text — still comfortably readable */
+  --faint: #6e6e6e;
+  --line: rgb(26 26 26 / 0.1);
+  --line-strong: rgb(26 26 26 / 0.22);
   --wine: #3c5a7c;          /* navy — primary actions */
   --wine-ink: #34527a;
   --rust: #7d9ec6;          /* sky blue — progress */
@@ -145,6 +145,8 @@
   --color-paper: #f3efe8;
 
   --font-serif: "Newsreader Variable", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
   --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --radius-xs: 2px;
@@ -204,9 +206,9 @@
 @layer components {
   .eyebrow {
     font-family: var(--font-sans);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--muted);
   }
@@ -225,7 +227,7 @@
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
     height: 2.5rem; padding: 0 1.1rem;
-    font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.02em;
+    font-size: 0.875rem; font-weight: 500; letter-spacing: 0.01em;
     border-radius: var(--btn-radius); border: 1px solid transparent;
     transition: background-color .25s var(--ease-editorial), border-color .25s, color .25s, transform .25s var(--ease-editorial);
     white-space: nowrap; user-select: none;
@@ -242,7 +244,7 @@
   .btn-quiet:hover:not(:disabled) { color: var(--ink); }
   .btn-danger { border-color: color-mix(in srgb, var(--danger) 50%, transparent); color: var(--danger); }
   .btn-danger:hover:not(:disabled) { background: var(--danger); color: #f3efe8; border-color: var(--danger); }
-  .btn-sm { height: 2rem; padding: 0 0.8rem; font-size: 0.75rem; }
+  .btn-sm { height: 2.125rem; padding: 0 0.85rem; font-size: 0.8125rem; }
   .btn-icon { width: 2.5rem; padding: 0; }
   .btn-icon.btn-sm { width: 2rem; }
 
@@ -257,7 +259,7 @@
   .field:focus { outline: none; border-color: var(--rust-ink); }
   .field-box {
     width: 100%; background: var(--raised); border: 1px solid var(--line);
-    padding: 0.7rem 0.85rem; font-size: 0.9rem; border-radius: var(--box-radius);
+    padding: 0.7rem 0.85rem; font-size: 0.95rem; border-radius: var(--box-radius);
   }
   .field-box:focus { outline: none; border-color: var(--rust-ink); }
   .label { display: block; margin-bottom: 0.15rem; }
@@ -270,7 +272,7 @@
 
   /* Segmented control */
   .segmented { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--btn-radius); overflow: hidden; }
-  .segmented > button { height: 2rem; padding: 0 0.75rem; font-size: 0.75rem; color: var(--muted); display: inline-flex; align-items: center; gap: .4rem; transition: color .2s, background-color .2s; }
+  .segmented > button { height: 2.125rem; padding: 0 0.8rem; font-size: 0.8125rem; color: var(--muted); display: inline-flex; align-items: center; gap: .4rem; transition: color .2s, background-color .2s; }
   .segmented > button + button { border-left: 1px solid var(--line-strong); }
   .segmented > button[aria-pressed="true"] { background: var(--ink); color: var(--canvas); }
   .segmented > button:hover:not([aria-pressed="true"]) { color: var(--ink); }
@@ -279,7 +281,7 @@
   .chip {
     display: inline-flex; align-items: center; gap: 0.4rem;
     height: 1.9rem; padding: 0 0.8rem; border-radius: 999px;
-    font-size: 0.75rem; border: 1px solid var(--line-strong); color: var(--muted);
+    font-size: 0.8125rem; border: 1px solid var(--line-strong); color: var(--muted);
     transition: all .2s;
   }
   .chip:hover { color: var(--ink); border-color: var(--ink); }
@@ -319,6 +321,12 @@
 /* ---------------------------------------------------------------------------
    Theme overrides — unlayered so they win over utility classes.
 --------------------------------------------------------------------------- */
+/* Blue: filled buttons and selected controls stay navy while text is black. */
+[data-theme="blue"] .btn-primary { background: var(--wine); color: #f6f1ea; }
+[data-theme="blue"] .btn-primary:hover:not(:disabled) { background: #2f4a6b; }
+[data-theme="blue"] .segmented > button[aria-pressed="true"],
+[data-theme="blue"] .chip[aria-pressed="true"] { background: var(--wine); border-color: var(--wine); color: #f6f1ea; }
+
 /* Theme-specific pieces of decoration. */
 .only-blue { display: none; }
 [data-theme="blue"] .only-blue { display: revert; }
