@@ -419,6 +419,15 @@
   html.app-shell { zoom: 0.85; }
 }
 
+/* Touch screens held sideways: a slim one-line welcome instead of the big masthead. */
+@media (any-pointer: coarse) and (orientation: landscape) and (max-height: 900px) {
+  .home-masthead { padding-top: 1.25rem; padding-bottom: 0; }
+  .home-greeting { font-size: 1rem; margin-bottom: 0.15rem; }
+  .home-welcome { font-size: 2.1rem; line-height: 1.1; }
+  .home-break, .home-rule { display: none; }
+  .home-masthead + * { margin-top: 1.75rem; }
+}
+
 /* Touch screens: 16px text in fields stops iPhones zooming the page on focus,
    and taps get no grey flash or 300ms delay. */
 @media (pointer: coarse) {

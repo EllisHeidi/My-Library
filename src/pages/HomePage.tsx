@@ -200,7 +200,7 @@ export function HomePage() {
   return (
     <div className="space-y-12 sm:space-y-14">
       {/* Masthead */}
-      <header className="relative -mx-5 -mt-10 overflow-hidden px-5 pt-10 pb-4 sm:-mx-8 sm:px-8 lg:-mx-10 lg:-mt-12 lg:px-10 lg:pt-12 xl:-mx-14 xl:-mt-16 xl:px-14 xl:pt-14">
+      <header className="home-masthead relative -mx-5 -mt-10 overflow-hidden px-5 pt-10 pb-4 sm:-mx-8 sm:px-8 lg:-mx-10 lg:-mt-12 lg:px-10 lg:pt-12 xl:-mx-14 xl:-mt-16 xl:px-14 xl:pt-14">
         <div className="pointer-events-none absolute top-0 right-0 hidden h-full w-[40%] max-w-[520px] xl:block">
           <div className="only-blue h-full w-full">
             <StillLife />
@@ -208,13 +208,12 @@ export function HomePage() {
         </div>
         <div className="relative flex items-start justify-between gap-6">
           <div className="animate-rise">
-            <p className="serif mb-3 text-xl text-ink-soft">{greeting()}</p>
-            <h1 className="display text-[2.35rem] leading-[1.04] sm:text-6xl lg:text-7xl">
+            <p className="home-greeting serif mb-3 text-xl text-ink-soft">{greeting()}</p>
+            <h1 className="home-welcome display text-[2.35rem] leading-[1.04] sm:text-6xl lg:text-7xl">
               Welcome to your
-              <br />
-              Reading Room.
+              <br className="home-break" /> Reading Room.
             </h1>
-            <span className="mt-7 block h-[2px] w-16 bg-ink" />
+            <span className="home-rule mt-7 block h-[2px] w-16 bg-ink" />
           </div>
           <div className="flex shrink-0 items-center gap-5 rounded-full xl:bg-canvas/70 xl:py-1 xl:pr-1 xl:pl-4 xl:backdrop-blur-sm">
             <p className="serif hidden items-center gap-2 text-[17px] text-ink sm:flex">
