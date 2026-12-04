@@ -20,6 +20,11 @@ export function AppLayout() {
   useEffect(() => {
     setDrawer(false);
   }, [location.pathname]);
+  // Marks the library pages (not the reader) so tablets in landscape can zoom them out.
+  useEffect(() => {
+    document.documentElement.classList.add('app-shell');
+    return () => document.documentElement.classList.remove('app-shell');
+  }, []);
   // Block body matters: scrollTo returns a Promise in current Chrome, which React would treat as a cleanup.
   useEffect(() => {
     window.scrollTo({ top: 0 });

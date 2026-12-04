@@ -86,7 +86,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   ];
 
   return (
-    <nav className="flex h-full flex-col" aria-label="Main">
+    <nav className="flex h-full flex-col overflow-y-auto overscroll-contain" aria-label="Main">
       <div className="sidebar-head sidebar-brand px-5 pt-8 pb-7">
         <NavLink to="/" onClick={onNavigate} aria-label="The Reading Room — home" className="sidebar-brand">
           <BookOpen size={40} strokeWidth={1} className="sidebar-brand-icon only-blue mb-2" aria-hidden />
@@ -109,7 +109,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         </button>
       </div>
 
-      <div className="sidebar-nav flex-1 overflow-y-auto pb-6">
+      <div className="sidebar-nav pb-6">
         <p className="sidebar-label not-blue eyebrow mb-2 px-5 !text-[11.5px] !text-faint">Read</p>
         <div className="sidebar-group mb-7 [[data-theme=blue]_&]:mb-1">{read.map((i) => <NavItem key={i.to} item={i} onNavigate={onNavigate} />)}</div>
         <p className="sidebar-label not-blue eyebrow mb-2 px-5 !text-[11.5px] !text-faint">Curate</p>
