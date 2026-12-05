@@ -203,13 +203,15 @@ export default function ReaderPage() {
   // On tablets the text would be small, so one big page is the default there; the spread is opt-in.
   const spreadOn = prefs.spread ?? !isTouch;
   const padSide = narrow ? 12 : isTouch ? 32 : 96;
+  // Space above and below the pages in page-by-page mode — the page area uses exactly this.
+  const padTopBottom = narrow ? 24 : isTouch ? 40 : 120;
   // A bigger text size that won't fit two pages across shows one page instead.
   const spreadFits = typeof zoom !== 'number' || 2 * estimate.w * (zoom / 100) * CSS_UNITS + padSide <= box.w;
   const spread = mode === 'single' && spreadOn && spreadFits && !narrow && box.w >= 820 && box.w > box.h * 1.1 && numPages > 1;
   const scale = useMemo(() => {
     if (!box.w) return 1;
     const padX = narrow ? 12 : isTouch ? 32 : 96;
-    const padY = narrow ? 24 : isTouch ? 40 : 120;
+    const padY = padTopBottom;
     // A spread always fits the screen (both pages fully visible) unless a zoom % is chosen.
     if (spread && typeof zoom !== 'number') return Math.min((box.w - padX) / 2 / estimate.w, (box.h - padY) / estimate.h);
     const fitWidth = Math.min(box.w - padX, MAX_FIT_WIDTH_PX) / estimate.w;
@@ -666,6 +668,9 @@ export default function ReaderPage() {
   const dragging = useRef(false);
   // Page-by-page and nothing to pan sideways: horizontal swipes turn pages.
   const fitsWidth = box.w > 0 && estimate.w * scale * (mode === 'single' && spread ? 2 : 1) + (narrow ? 12 : isTouch ? 32 : 96) <= box.w + 2;
+  // When the whole page (or both pages) fits on screen, hold it still: swipes only turn pages.
+  const fitsHeight = box.h > 0 && estimate.h * scale + padTopBottom <= box.h + 2;
+  const pageLocked = mode === 'single' && fitsWidth && fitsHeight;
   const pagesFit = mode === 'single' && fitsWidth;
   const resetDrag = (animate: boolean) => {
     const el = turnRef.current;
@@ -957,7 +962,7 @@ export default function ReaderPage() {
           onPointerCancel={onPointerCancel}
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
-          style={{ touchAction: fitsWidth ? 'pan-y pinch-zoom' : undefined }}
+          style={{ touchAction: pageLocked ? 'pinch-zoom' : fitsWidth ? 'pan-y pinch-zoom' : undefined, overflow: pageLocked ? 'hidden' : undefined }}
           className={`relative flex-1 overflow-auto overscroll-contain ${tint === 'dim' ? 'page-tint-dim' : tint === 'sepia' ? 'page-tint-sepia' : ''}`}
         >
           {loadState === 'loading' && (
@@ -989,7 +994,8 @@ export default function ReaderPage() {
           {ready && doc && (
             <div
               ref={listRef}
-              className={`mx-auto flex w-max min-w-full flex-col items-center ${narrow ? 'px-1.5' : isTouch ? 'px-4' : 'px-12'} ${mode === 'single' ? 'min-h-full justify-center py-20' : 'pt-20 pb-28'}`}
+              className={`mx-auto flex w-max min-w-full flex-col items-center ${narrow ? 'px-1.5' : isTouch ? 'px-4' : 'px-12'} ${mode === 'single' ? 'min-h-full justify-center' : 'pt-20 pb-28'}`}
+              style={mode === 'single' ? { paddingTop: padTopBottom / 2, paddingBottom: padTopBottom / 2 } : undefined}
             >
               {mode === 'single' ? (
                 <div
