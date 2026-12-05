@@ -4,6 +4,7 @@ import {
   AArrowDown,
   AArrowUp,
   ArrowLeft,
+  RotateCcw,
   Bookmark as BookmarkIcon,
   ChevronLeft,
   ChevronRight,
@@ -41,6 +42,10 @@ const HIGHLIGHT_COLOURS = ['#d6a43c', '#c97b62', '#7f9a76', '#7d8fb3'];
 type Zoom = Exclude<ZoomPreference, '100' | '125' | '150'> | number;
 
 const ZOOM_KEY = 'rr.readerZoom'; // the text size you last chose, per device
+
+function initialZoomFromPref(pref: ZoomPreference): Zoom {
+  return pref === 'fit-width' || pref === 'fit-page' ? pref : Number(pref);
+}
 
 function initialZoom(pref: ZoomPreference): Zoom {
   const saved = localStorage.getItem(ZOOM_KEY);
@@ -214,9 +219,19 @@ export default function ReaderPage() {
   }, [box, estimate, zoom, narrow, spread, isTouch]);
   const percent = Math.round((scale / CSS_UNITS) * 100);
 
+  const defaultZoom = initialZoomFromPref(prefs.defaultZoom);
+  const zoomChanged = zoom !== defaultZoom;
   useEffect(() => {
-    localStorage.setItem(ZOOM_KEY, String(zoom));
-  }, [zoom]);
+    if (zoomChanged) localStorage.setItem(ZOOM_KEY, String(zoom));
+    else localStorage.removeItem(ZOOM_KEY);
+  }, [zoom, zoomChanged]);
+  /** Put the reader back as it came: text size, page tone, interface, two-page view. */
+  const resetReader = () => {
+    setZoom(defaultZoom);
+    setPref('readerTint', 'auto');
+    setPref('readerChrome', 'auto');
+    setPref('spread', undefined);
+  };
 
   const zoomBy = (dir: 1 | -1) => {
     const next = dir > 0 ? percent * 1.2 : percent / 1.2;
@@ -392,7 +407,10 @@ export default function ReaderPage() {
   }, [ready]);
 
   // ------------------------------------------------------------------ chrome visibility
+  // Right after "hide the bars", ignore the stray mouse events a tap produces.
+  const quietUntil = useRef(0);
   const poke = useCallback(() => {
+    if (Date.now() < quietUntil.current) return;
     lastInteraction.current = Date.now();
     setChrome(true);
     clearTimeout(hideTimer.current);
@@ -506,15 +524,48 @@ export default function ReaderPage() {
   };
 
   // ------------------------------------------------------------------ fullscreen
-  const canFullscreen = typeof document !== 'undefined' && !!document.documentElement.requestFullscreen;
+  // Real full screen where the browser allows it (Safari on iPad uses the "webkit" names).
+  // Where it doesn't (iPhone, some home-screen apps), the button hides the bars instead so
+  // the page fills the screen; a tap on the page brings them back.
+  type WebkitDoc = Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => void };
+  type WebkitEl = HTMLElement & { webkitRequestFullscreen?: () => void };
+  const fsElement = () => document.fullscreenElement ?? (document as WebkitDoc).webkitFullscreenElement ?? null;
+  const realFullscreen =
+    typeof document !== 'undefined' && (!!document.documentElement.requestFullscreen || !!(document.documentElement as WebkitEl).webkitRequestFullscreen);
   useEffect(() => {
-    const fn = () => setIsFullscreen(!!document.fullscreenElement);
+    const fn = () => setIsFullscreen(!!fsElement());
     document.addEventListener('fullscreenchange', fn);
-    return () => document.removeEventListener('fullscreenchange', fn);
+    document.addEventListener('webkitfullscreenchange', fn);
+    return () => {
+      document.removeEventListener('fullscreenchange', fn);
+      document.removeEventListener('webkitfullscreenchange', fn);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const toggleFullscreen = useCallback(() => {
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined);
-    else document.documentElement.requestFullscreen().catch(() => undefined);
+    const el = document.documentElement as WebkitEl;
+    const d = document as WebkitDoc;
+    setSettingsOpen(false);
+    if (fsElement()) {
+      if (document.exitFullscreen) document.exitFullscreen().catch(() => undefined);
+      else d.webkitExitFullscreen?.();
+      return;
+    }
+    const focusMode = () => {
+      quietUntil.current = Date.now() + 700;
+      hoveringChrome.current = false;
+      clearTimeout(hideTimer.current);
+      setPanel(null);
+      setChrome(false);
+    };
+    try {
+      if (el.requestFullscreen) el.requestFullscreen().catch(focusMode);
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else focusMode();
+    } catch {
+      focusMode();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ------------------------------------------------------------------ keyboard
@@ -751,6 +802,11 @@ export default function ReaderPage() {
                 <button className="btn btn-quiet btn-icon" aria-label="Bigger text (+)" title="Bigger text ( + )" onClick={() => zoomBy(1)} disabled={!ready || percent >= 400}>
                   <AArrowUp size={19} strokeWidth={1.5} />
                 </button>
+                {zoomChanged && (
+                  <button className="btn btn-quiet btn-icon" aria-label="Reset text size" title="Reset text size" onClick={() => setZoom(defaultZoom)}>
+                    <RotateCcw size={16} strokeWidth={1.5} />
+                  </button>
+                )}
               </div>
               <button className="btn btn-quiet btn-icon" aria-label="Search in book (/)" title="Search ( / )" onClick={() => setPanel(panel === 'search' ? null : 'search')}>
                 <Search size={17} strokeWidth={1.5} />
@@ -850,6 +906,9 @@ export default function ReaderPage() {
                           ))}
                         </div>
                       </div>
+                      <button className="btn btn-ghost w-full justify-center" onClick={resetReader}>
+                        <RotateCcw size={14} /> Reset to defaults
+                      </button>
                       <p className="border-t border-line pt-4 text-[12.5px] leading-relaxed text-faint">
                         Keys: ← → pages · + − zoom · B bookmark · N notes · / search · F fullscreen · M layout
                       </p>
@@ -857,8 +916,13 @@ export default function ReaderPage() {
                   </>
                 )}
               </div>
-              {canFullscreen && (
-                <button className="btn btn-quiet btn-icon hidden sm:inline-flex" aria-label="Fullscreen (F)" title="Fullscreen ( F )" onClick={toggleFullscreen}>
+              {(
+                <button
+                  className="btn btn-quiet btn-icon"
+                  aria-label={realFullscreen ? 'Full screen (F)' : 'Hide the bars (F)'}
+                  title={realFullscreen ? 'Full screen ( F )' : 'Hide the bars — tap the page to bring them back'}
+                  onClick={toggleFullscreen}
+                >
                   {isFullscreen ? <Minimize size={17} strokeWidth={1.5} /> : <Expand size={17} strokeWidth={1.5} />}
                 </button>
               )}
