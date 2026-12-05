@@ -12,15 +12,15 @@
 --------------------------------------------------------------------------- */
 :root,
 [data-theme="dark"] {
-  --canvas: #101010;        /* near black — the room */
-  --surface: #171717;       /* deep charcoal — panels */
-  --raised: #1f1e1d;        /* lifted surfaces, inputs */
+  --canvas: #12161c;        /* deep blue-black — the room */
+  --surface: #1a2029;       /* panels */
+  --raised: #222a35;        /* lifted surfaces, inputs */
   --ink: #f3efe8;           /* warm white */
   --ink-soft: #d6d1c8;
   --muted: #92908e;
   --faint: #5d5b59;
-  --line: rgb(243 239 232 / 0.08);
-  --line-strong: rgb(243 239 232 / 0.16);
+  --line: rgb(220 229 239 / 0.1);
+  --line-strong: rgb(220 229 239 / 0.2);
   --wine: #3c5a7c;          /* navy — matches the Blue room */
   --wine-ink: #9dbbe0;      /* soft sky blue, bright enough to read on dark */
   --rust: #6f93bf;          /* sky blue — progress */
@@ -101,7 +101,7 @@
   --feature-ink: var(--ink);
   --sidebar-bg: var(--canvas);
 }
-[data-theme="dark"], [data-theme="light"] {
+[data-theme="light"] {
   --card-radius: 2px;
   --btn-radius: 2px;
   --box-radius: 2px;
@@ -112,10 +112,20 @@
   --sidebar-bg: var(--canvas);
 }
 [data-theme="light"] { --feature-bg: #1e1d1c; --feature-ink: #f3efe8; }
-/* Dark: covers without artwork are bound in deep blues to match the accents. */
+/* Dark — the Blue room after sunset: same rounded shapes and navy accents on a dark canvas. */
 [data-theme="dark"] {
+  --card-radius: 16px;
+  --btn-radius: 999px;
+  --box-radius: 10px;
+  --tile-a: #1b2129;
+  --tile-b: #1d2a3a;
+  --feature-bg: #2c4566;
+  --feature-ink: #f3efe8;
+  --sidebar-bg: #1c2a3c;
+  --still-light: .05;       /* the Home still life: faint moonlight instead of sun */
+  /* covers without artwork are bound in deep blues */
   --bind-0-bg: #2f4a6b; --bind-0-ink: #f3efe8; --bind-0-rule: #9fbbe0;
-  --bind-1-bg: #1f1e1d; --bind-1-ink: #f3efe8; --bind-1-rule: #7d9ec6;
+  --bind-1-bg: #222a35; --bind-1-ink: #f3efe8; --bind-1-rule: #7d9ec6;
   --bind-2-bg: #7d9ec6; --bind-2-ink: #101010; --bind-2-rule: #101010;
   --bind-3-bg: #1e3452; --bind-3-ink: #e9eef6; --bind-3-rule: #7d9ec6;
   --bind-4-bg: #4a6a92; --bind-4-ink: #f3efe8; --bind-4-rule: #cfe0f3;
@@ -123,7 +133,7 @@
 }
 
 /* The navy sidebar: inside it, "ink" becomes cream. */
-[data-theme="blue"] .sidebar-panel {
+:is([data-theme="blue"], [data-theme="dark"]) .sidebar-panel {
   --ink: #f6f1ea;
   --ink-soft: #e9e2d6;
   --muted: rgb(246 241 234 / 0.78);
@@ -331,28 +341,29 @@
    Theme overrides — unlayered so they win over utility classes.
 --------------------------------------------------------------------------- */
 /* Blue: filled buttons and selected controls stay navy while text is black. */
-[data-theme="blue"] .btn-primary { background: var(--wine); color: #f6f1ea; }
-[data-theme="blue"] .btn-primary:hover:not(:disabled) { background: #2f4a6b; }
-[data-theme="blue"] .segmented > button[aria-pressed="true"],
-[data-theme="blue"] .chip[aria-pressed="true"] { background: var(--wine); border-color: var(--wine); color: #f6f1ea; }
+:is([data-theme="blue"], [data-theme="dark"]) .btn-primary { background: var(--wine); color: #f6f1ea; }
+:is([data-theme="blue"], [data-theme="dark"]) .btn-primary:hover:not(:disabled) { background: #2f4a6b; }
+:is([data-theme="blue"], [data-theme="dark"]) .segmented > button[aria-pressed="true"],
+:is([data-theme="blue"], [data-theme="dark"]) .chip[aria-pressed="true"] { background: var(--wine); border-color: var(--wine); color: #f6f1ea; }
 
 /* Theme-specific pieces of decoration. */
+[data-theme="dark"] .still-life { filter: brightness(.8) saturate(.9); }
 .only-blue { display: none; }
-[data-theme="blue"] .only-blue { display: revert; }
-[data-theme="blue"] .not-blue { display: none; }
+:is([data-theme="blue"], [data-theme="dark"]) .only-blue { display: revert; }
+:is([data-theme="blue"], [data-theme="dark"]) .not-blue { display: none; }
 
 /* Sidebar navigation, Blue theme: soft rounded highlight, serif labels. */
-[data-theme="blue"] .nav-item { margin: 1px 0.85rem; padding-left: 1rem; height: 2.6rem; border-radius: 12px; font-family: var(--font-serif); font-size: 16px; color: var(--ink); }
-[data-theme="blue"] .nav-item:hover { background: rgb(255 255 255 / 0.07); }
-[data-theme="blue"] .nav-item[aria-current="page"] { background: rgb(255 255 255 / 0.16); }
-[data-theme="blue"] .nav-item .nav-indicator { display: none; }
-[data-theme="blue"] .nav-item .italic { font-style: normal; font-size: 16px; }
-[data-theme="blue"] .sidebar-brand { display: flex; flex-direction: column; align-items: center; text-align: center; }
-[data-theme="blue"] .sidebar-brand .wordmark { align-items: center; }
-[data-theme="blue"] .sidebar-brand .wordmark-the { letter-spacing: 0.04em; text-transform: none; font-family: var(--font-serif); font-size: 15px; color: var(--ink); }
-[data-theme="blue"] .sidebar-brand .wordmark em { font-style: normal; }
+:is([data-theme="blue"], [data-theme="dark"]) .nav-item { margin: 1px 0.85rem; padding-left: 1rem; height: 2.6rem; border-radius: 12px; font-family: var(--font-serif); font-size: 16px; color: var(--ink); }
+:is([data-theme="blue"], [data-theme="dark"]) .nav-item:hover { background: rgb(255 255 255 / 0.07); }
+:is([data-theme="blue"], [data-theme="dark"]) .nav-item[aria-current="page"] { background: rgb(255 255 255 / 0.16); }
+:is([data-theme="blue"], [data-theme="dark"]) .nav-item .nav-indicator { display: none; }
+:is([data-theme="blue"], [data-theme="dark"]) .nav-item .italic { font-style: normal; font-size: 16px; }
+:is([data-theme="blue"], [data-theme="dark"]) .sidebar-brand { display: flex; flex-direction: column; align-items: center; text-align: center; }
+:is([data-theme="blue"], [data-theme="dark"]) .sidebar-brand .wordmark { align-items: center; }
+:is([data-theme="blue"], [data-theme="dark"]) .sidebar-brand .wordmark-the { letter-spacing: 0.04em; text-transform: none; font-family: var(--font-serif); font-size: 15px; color: var(--ink); }
+:is([data-theme="blue"], [data-theme="dark"]) .sidebar-brand .wordmark em { font-style: normal; }
 
-[data-theme="blue"] span.only-blue.block-blue { display: block; }
+:is([data-theme="blue"], [data-theme="dark"]) span.only-blue.block-blue { display: block; }
 
 /* Short screens — 10" tablets held sideways, phones on their side: a compact
    sidebar that shows every item without scrolling. */
@@ -373,7 +384,7 @@
 /* Menu labels never wrap; between tablet and desktop widths the rows are a little tighter. */
 .nav-item > span.flex-1 { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (min-width: 1024px) and (max-width: 1279px) {
-  [data-theme="blue"] .sidebar-panel .nav-item { margin-left: 0.6rem; margin-right: 0.6rem; padding-left: 0.8rem; gap: 0.75rem; }
+  :is([data-theme="blue"], [data-theme="dark"]) .sidebar-panel .nav-item { margin-left: 0.6rem; margin-right: 0.6rem; padding-left: 0.8rem; gap: 0.75rem; }
 }
 
 /* Reader — pages that look and turn like paper.

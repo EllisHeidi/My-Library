@@ -55,9 +55,9 @@ function StillLife() {
     [140, 104, -30], [166, 112, 20], [214, 108, -20], [120, 90, 40], [244, 96, 30], [190, 64, -50], [104, 76, 10], [270, 66, -30],
   ];
   return (
-    <svg viewBox="0 0 440 240" className="h-full w-full" aria-hidden>
+    <svg viewBox="0 0 440 240" className="still-life h-full w-full" aria-hidden>
       {/* window light */}
-      <g fill="#ffffff" opacity=".35">
+      <g fill="#ffffff" style={{ opacity: 'var(--still-light, .35)' }}>
         <path d="M40 0 L120 0 L60 240 L-20 240Z" />
         <path d="M150 0 L190 0 L130 240 L90 240Z" />
       </g>

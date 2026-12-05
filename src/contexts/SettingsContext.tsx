@@ -28,7 +28,7 @@ function upgrade(saved: Partial<Preferences>): Partial<Preferences> {
 }
 
 const STORAGE_KEY = 'rr.preferences';
-const THEME_COLOR = { blue: '#f6f1ea', light: '#f3efe8', dark: '#101010' } as const;
+const THEME_COLOR = { blue: '#f6f1ea', light: '#f3efe8', dark: '#12161c' } as const;
 
 interface SettingsState {
   prefs: Preferences;
