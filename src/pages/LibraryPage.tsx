@@ -13,6 +13,7 @@ import { PageLoader } from '@/components/ui/Spinner';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import type { LibraryBook, LibrarySort, ReadingStatus } from '@/lib/types';
 import { pluralise } from '@/lib/format';
+import { rainbowKey, useCoverColours, type Rgb } from '@/lib/coverColour';
 
 type Preset = ReadingStatus | 'favourites';
 
@@ -64,9 +65,10 @@ const SORTS: { value: LibrarySort; label: string }[] = [
   { value: 'recent', label: 'Recently read' },
   { value: 'title', label: 'Title A–Z' },
   { value: 'author', label: 'Author A–Z' },
+  { value: 'colour', label: 'Colour' },
 ];
 
-export function sortBooks(list: LibraryBook[], sort: LibrarySort) {
+export function sortBooks(list: LibraryBook[], sort: LibrarySort, colours?: Map<string, Rgb | null>) {
   const byText = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base', ignorePunctuation: true });
   const stripArticle = (s: string) => s.replace(/^(the|a|an)\s+/i, '');
   const authorKey = (b: LibraryBook) => {
@@ -82,6 +84,13 @@ export function sortBooks(list: LibraryBook[], sort: LibrarySort) {
       return out.sort((a, b) => byText(stripArticle(a.title), stripArticle(b.title)));
     case 'author':
       return out.sort((a, b) => byText(authorKey(a), authorKey(b)) || byText(a.title, b.title));
+    case 'colour':
+      // Rainbow order by cover colour; books still being looked at wait at the end.
+      return out.sort((a, b) => {
+        const ka = colours?.has(a.id) ? rainbowKey(colours.get(a.id)) : ([4, 0] as const);
+        const kb = colours?.has(b.id) ? rainbowKey(colours.get(b.id)) : ([4, 0] as const);
+        return ka[0] - kb[0] || ka[1] - kb[1] || byText(stripArticle(a.title), stripArticle(b.title));
+      });
     case 'recent':
       return out.sort((a, b) => {
         const ta = a.progress ? +new Date(a.progress.last_read_at) : 0;
@@ -132,6 +141,7 @@ export function LibraryPage({ preset }: { preset?: Preset }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
 
+  const colours = useCoverColours(books, sort === 'colour');
   const collectionNames = useMemo(() => new Map(collections.map((c) => [c.id, c.name])), [collections]);
 
   const visible = useMemo(() => {
@@ -150,8 +160,8 @@ export function LibraryPage({ preset }: { preset?: Preset }) {
         return terms.every((t) => hay.includes(t));
       });
     }
-    return sortBooks(list, sort);
-  }, [books, preset, status, favOnly, collection, q, field, sort]);
+    return sortBooks(list, sort, colours);
+  }, [books, preset, status, favOnly, collection, q, field, sort, colours]);
 
   if (loading && !books.length) return <PageLoader />;
 

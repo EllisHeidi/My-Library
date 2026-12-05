@@ -253,6 +253,7 @@ export function SettingsPage() {
             <option value="recent">Recently read</option>
             <option value="title">Title A–Z</option>
             <option value="author">Author A–Z</option>
+            <option value="colour">Colour (rainbow)</option>
           </select>
         </Row>
         <Row label="Default collection for new uploads" hint="Pre-selected when you add books.">

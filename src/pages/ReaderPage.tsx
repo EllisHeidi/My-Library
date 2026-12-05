@@ -409,6 +409,16 @@ export default function ReaderPage() {
   // ------------------------------------------------------------------ chrome visibility
   // Right after "hide the bars", ignore the stray mouse events a tap produces.
   const quietUntil = useRef(0);
+  // Touch screens also send pretend mouse moves after every tap; those mustn't show the bars.
+  const lastTouchAt = useRef(0);
+  const onMouseMove = () => {
+    if (Date.now() - lastTouchAt.current > 1000) poke();
+  };
+  /** Touch: show the bars and keep them until the next tap. */
+  const showBars = () => {
+    clearTimeout(hideTimer.current);
+    setChrome(true);
+  };
   const poke = useCallback(() => {
     if (Date.now() < quietUntil.current) return;
     lastInteraction.current = Date.now();
@@ -717,9 +727,11 @@ export default function ReaderPage() {
     if (pagesFit && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - s.t < 600) {
       turn(dx < 0 ? 1 : -1);
     } else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
-      // A tap toggles the controls.
-      if (showChrome && !pinned) setChrome(false);
-      else poke();
+      // A tap toggles the bars: tap to hide them, tap again to bring them back.
+      if (showChrome && !pinned) {
+        clearTimeout(hideTimer.current);
+        setChrome(false);
+      } else showBars();
     }
   };
 
@@ -772,7 +784,12 @@ export default function ReaderPage() {
   const pagesBg = chromeTheme === 'dark' ? 'bg-[#0c0f13]' : 'bg-[#e6e0d5]';
 
   return (
-    <div data-theme={chromeTheme} className={`fixed inset-0 flex overflow-hidden text-ink ${pagesBg}`} onMouseMove={poke}>
+    <div data-theme={chromeTheme} className={`fixed inset-0 flex overflow-hidden text-ink ${pagesBg}`}
+      onMouseMove={onMouseMove}
+      onPointerDownCapture={(e) => {
+        if (e.pointerType !== 'mouse') lastTouchAt.current = Date.now();
+      }}
+    >
       <div className="relative flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
         <header

@@ -13,6 +13,7 @@ import { Modal } from '@/components/ui/Modal';
 import { PageLoader } from '@/components/ui/Spinner';
 import { NotFoundPage } from './NotFoundPage';
 import { sortBooks } from './LibraryPage';
+import { useCoverColours } from '@/lib/coverColour';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { errorMessage } from '@/lib/supabase';
 import { pluralise } from '@/lib/format';
@@ -32,7 +33,11 @@ export function CollectionDetailPage() {
   const [busy, setBusy] = useState(false);
   useDocumentTitle(collection?.name);
 
-  const books = useMemo(() => sortBooks(lib.books.filter((b) => b.collectionIds.includes(id!)), prefs.librarySort), [lib.books, id, prefs.librarySort]);
+  const colours = useCoverColours(lib.books, prefs.librarySort === 'colour');
+  const books = useMemo(
+    () => sortBooks(lib.books.filter((b) => b.collectionIds.includes(id!)), prefs.librarySort, colours),
+    [lib.books, id, prefs.librarySort, colours],
+  );
   const candidates = useMemo(() => {
     const q = filter.trim().toLowerCase();
     return lib.books.filter((b) => !b.collectionIds.includes(id!) && (!q || `${b.title} ${b.author ?? ''}`.toLowerCase().includes(q)));

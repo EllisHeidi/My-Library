@@ -111,7 +111,7 @@ export type ReaderTint = 'auto' | 'original' | 'sepia' | 'dim';
 export type ReadingMode = 'single' | 'continuous';
 export type ZoomPreference = 'fit-width' | 'fit-page' | '100' | '125' | '150';
 export type LibraryLayout = 'grid' | 'list' | 'shelf';
-export type LibrarySort = 'added' | 'title' | 'author' | 'recent';
+export type LibrarySort = 'added' | 'title' | 'author' | 'recent' | 'colour';
 
 export interface Preferences {
   theme: ThemePreference;
