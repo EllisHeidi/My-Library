@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
+  AArrowDown,
+  AArrowUp,
   ArrowLeft,
   Bookmark as BookmarkIcon,
   ChevronLeft,
@@ -38,7 +40,12 @@ const HIGHLIGHT_COLOURS = ['#d6a43c', '#c97b62', '#7f9a76', '#7d8fb3'];
 
 type Zoom = Exclude<ZoomPreference, '100' | '125' | '150'> | number;
 
+const ZOOM_KEY = 'rr.readerZoom'; // the text size you last chose, per device
+
 function initialZoom(pref: ZoomPreference): Zoom {
+  const saved = localStorage.getItem(ZOOM_KEY);
+  if (saved === 'fit-width' || saved === 'fit-page') return saved;
+  if (saved && Number.isFinite(Number(saved))) return clamp(Number(saved), 25, 400);
   return pref === 'fit-width' || pref === 'fit-page' ? pref : Number(pref);
 }
 
@@ -190,7 +197,10 @@ export default function ReaderPage() {
   // Two facing pages, like an open book, in page-by-page mode on a wide landscape screen.
   // On tablets the text would be small, so one big page is the default there; the spread is opt-in.
   const spreadOn = prefs.spread ?? !isTouch;
-  const spread = mode === 'single' && spreadOn && !narrow && box.w >= 820 && box.w > box.h * 1.1 && numPages > 1;
+  const padSide = narrow ? 12 : isTouch ? 32 : 96;
+  // A bigger text size that won't fit two pages across shows one page instead.
+  const spreadFits = typeof zoom !== 'number' || 2 * estimate.w * (zoom / 100) * CSS_UNITS + padSide <= box.w;
+  const spread = mode === 'single' && spreadOn && spreadFits && !narrow && box.w >= 820 && box.w > box.h * 1.1 && numPages > 1;
   const scale = useMemo(() => {
     if (!box.w) return 1;
     const padX = narrow ? 12 : isTouch ? 32 : 96;
@@ -203,6 +213,10 @@ export default function ReaderPage() {
     return (zoom / 100) * CSS_UNITS;
   }, [box, estimate, zoom, narrow, spread, isTouch]);
   const percent = Math.round((scale / CSS_UNITS) * 100);
+
+  useEffect(() => {
+    localStorage.setItem(ZOOM_KEY, String(zoom));
+  }, [zoom]);
 
   const zoomBy = (dir: 1 | -1) => {
     const next = dir > 0 ? percent * 1.2 : percent / 1.2;
@@ -713,7 +727,7 @@ export default function ReaderPage() {
         <header
           onMouseEnter={() => (hoveringChrome.current = true)}
           onMouseLeave={() => (hoveringChrome.current = false)}
-          className={`absolute inset-x-0 top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-md safe-top transition-all duration-500 ease-[var(--ease-editorial)] ${
+          className={`absolute inset-x-0 top-0 ${settingsOpen ? 'z-50' : 'z-30'} border-b border-line bg-canvas/90 backdrop-blur-md safe-top transition-all duration-500 ease-[var(--ease-editorial)] ${
             showChrome ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-full opacity-0'
           }`}
         >
@@ -730,6 +744,14 @@ export default function ReaderPage() {
               {book.author && <p className="truncate text-[12.5px] tracking-wide text-muted">{book.author}</p>}
             </div>
             <div className="flex items-center">
+              <div className="mr-1 hidden items-center border-r border-line pr-1 sm:flex">
+                <button className="btn btn-quiet btn-icon" aria-label="Smaller text (−)" title="Smaller text ( − )" onClick={() => zoomBy(-1)} disabled={!ready || percent <= 25}>
+                  <AArrowDown size={19} strokeWidth={1.5} />
+                </button>
+                <button className="btn btn-quiet btn-icon" aria-label="Bigger text (+)" title="Bigger text ( + )" onClick={() => zoomBy(1)} disabled={!ready || percent >= 400}>
+                  <AArrowUp size={19} strokeWidth={1.5} />
+                </button>
+              </div>
               <button className="btn btn-quiet btn-icon" aria-label="Search in book (/)" title="Search ( / )" onClick={() => setPanel(panel === 'search' ? null : 'search')}>
                 <Search size={17} strokeWidth={1.5} />
               </button>
@@ -755,7 +777,7 @@ export default function ReaderPage() {
                 {settingsOpen && (
                   <>
                     <div className="fixed inset-0 z-0" onClick={() => setSettingsOpen(false)} />
-                    <div className="absolute top-12 right-0 z-10 w-72 animate-rise space-y-6 border border-line-strong bg-surface p-5 shadow-2xl">
+                    <div className="absolute top-12 right-0 z-10 max-h-[calc(100dvh-4.5rem)] w-72 animate-rise space-y-6 overflow-y-auto overscroll-contain border border-line-strong bg-surface p-5 shadow-2xl">
                       <div>
                         <p className="eyebrow mb-2">Layout</p>
                         <div className="segmented w-full">
