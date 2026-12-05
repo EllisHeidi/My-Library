@@ -1,7 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#101010"/>
-  <rect x="17" y="17" width="8" height="31" fill="#f3efe8"/>
-  <rect x="27" y="22" width="8" height="26" fill="#672d3f"/>
-  <rect x="37" y="15" width="8" height="33" fill="#a65d46" transform="rotate(8 45 48)"/>
-  <rect x="13" y="48" width="38" height="1.6" fill="#92908e"/>
+  <rect width="64" height="64" rx="12" fill="#3c5a7c"/>
+  <rect x="17" y="17" width="8" height="31" rx="1" fill="#f6f1ea"/>
+  <rect x="17" y="21" width="8" height="1.2" fill="#3c5a7c" opacity=".35"/>
+  <rect x="17" y="43" width="8" height="1.2" fill="#3c5a7c" opacity=".35"/>
+  <rect x="27" y="22" width="8" height="26" rx="1" fill="#7d9ec6"/>
+  <rect x="27" y="26" width="8" height="1.2" fill="#f6f1ea" opacity=".55"/>
+  <rect x="27" y="43" width="8" height="1.2" fill="#f6f1ea" opacity=".55"/>
+  <g transform="rotate(8 45 48)">
+    <rect x="37" y="15" width="8" height="33" rx="1" fill="#dce5ef"/>
+    <rect x="37" y="19" width="8" height="1.2" fill="#3c5a7c" opacity=".4"/>
+    <rect x="37" y="43" width="8" height="1.2" fill="#3c5a7c" opacity=".4"/>
+  </g>
+  <rect x="13" y="48" width="38" height="1.8" rx=".9" fill="#f6f1ea" opacity=".7"/>
 </svg>
