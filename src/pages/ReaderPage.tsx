@@ -75,7 +75,7 @@ export default function ReaderPage() {
   const navigate = useNavigate();
   const lib = useLibrary();
   const book = id ? lib.byId.get(id) : undefined;
-  const { prefs, setPref } = useSettings();
+  const { prefs, setPref, resolvedTheme } = useSettings();
   const { error, toast, success } = useToast();
   const ann = useAnnotations(book?.id);
   useDocumentTitle(book?.title);
@@ -104,7 +104,8 @@ export default function ReaderPage() {
   const hoveringChrome = useRef(false);
   const ready = loadState === 'ready' && doc !== null;
   const numPages = doc?.numPages ?? book?.total_pages ?? 0;
-  const tint: ReaderTint = prefs.readerTint;
+  // Auto: Night pages in Dark mode, the original pages otherwise.
+  const tint: Exclude<ReaderTint, 'auto'> = prefs.readerTint === 'auto' ? (resolvedTheme === 'dark' ? 'dim' : 'original') : prefs.readerTint;
 
   // ------------------------------------------------------------------ load the PDF
   const storagePath = book?.pdf_storage_path;
@@ -695,8 +696,9 @@ export default function ReaderPage() {
 
   const pct = numPages ? (page / numPages) * 100 : 0;
   const visibleRange = mode === 'continuous' ? [page - 2, page + 3] : [page, page];
-  const chromeTheme = prefs.readerChrome;
-  const pagesBg = chromeTheme === 'dark' ? 'bg-[#0b0b0b]' : 'bg-[#e6e0d5]';
+  // Auto: the reader's controls follow the app theme.
+  const chromeTheme = prefs.readerChrome === 'auto' ? resolvedTheme : prefs.readerChrome;
+  const pagesBg = chromeTheme === 'dark' ? 'bg-[#0c0f13]' : 'bg-[#e6e0d5]';
 
   return (
     <div data-theme={chromeTheme} className={`fixed inset-0 flex overflow-hidden text-ink ${pagesBg}`} onMouseMove={poke}>
@@ -788,9 +790,10 @@ export default function ReaderPage() {
                       </div>
                       <div>
                         <p className="eyebrow mb-2">Page tone</p>
-                        <div className="grid grid-cols-3 gap-2">
+                        <div className="grid grid-cols-4 gap-2">
                           {(
                             [
+                              ['auto', 'Auto', '#dce5ef', '#1e3452'],
                               ['original', 'Original', '#ffffff', '#171717'],
                               ['sepia', 'Sepia', '#f1e5cc', '#3b2f22'],
                               ['dim', 'Night', '#1c1b1a', '#d8d2c7'],
@@ -799,9 +802,9 @@ export default function ReaderPage() {
                             <button
                               key={v}
                               onClick={() => setPref('readerTint', v)}
-                              className={`flex h-14 flex-col items-center justify-center gap-0.5 border text-[12.5px] transition-colors ${tint === v ? 'border-rust-ink' : 'border-line-strong hover:border-ink'}`}
+                              className={`flex h-14 flex-col items-center justify-center gap-0.5 border text-[12.5px] transition-colors ${prefs.readerTint === v ? 'border-rust-ink' : 'border-line-strong hover:border-ink'}`}
                               style={{ background: bg, color: fg }}
-                              aria-pressed={tint === v}
+                              aria-pressed={prefs.readerTint === v}
                             >
                               <span className="font-serif text-base">Aa</span>
                               {label}
@@ -812,8 +815,8 @@ export default function ReaderPage() {
                       <div>
                         <p className="eyebrow mb-2">Interface</p>
                         <div className="segmented w-full">
-                          {(['dark', 'light'] as const).map((c) => (
-                            <button key={c} className="flex-1 justify-center capitalize" aria-pressed={chromeTheme === c} onClick={() => setPref('readerChrome', c)}>
+                          {(['auto', 'dark', 'light'] as const).map((c) => (
+                            <button key={c} className="flex-1 justify-center capitalize" aria-pressed={prefs.readerChrome === c} onClick={() => setPref('readerChrome', c)}>
                               {c}
                             </button>
                           ))}

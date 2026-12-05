@@ -106,7 +106,8 @@ export interface LibraryBook extends Book {
 }
 
 export type ThemePreference = 'blue' | 'dark' | 'light' | 'system';
-export type ReaderTint = 'original' | 'sepia' | 'dim';
+/** 'auto' = Night pages in Dark mode, original pages otherwise. */
+export type ReaderTint = 'auto' | 'original' | 'sepia' | 'dim';
 export type ReadingMode = 'single' | 'continuous';
 export type ZoomPreference = 'fit-width' | 'fit-page' | '100' | '125' | '150';
 export type LibraryLayout = 'grid' | 'list';
@@ -115,7 +116,8 @@ export type LibrarySort = 'added' | 'title' | 'author' | 'recent';
 export interface Preferences {
   theme: ThemePreference;
   readerTint: ReaderTint;
-  readerChrome: 'dark' | 'light';
+  /** 'auto' = the reader's controls follow the app theme. */
+  readerChrome: 'auto' | 'dark' | 'light';
   readingMode: ReadingMode;
   /** Show two facing pages in page-by-page mode on wide, landscape screens. */
   spread?: boolean;
@@ -125,6 +127,6 @@ export interface Preferences {
   librarySort: LibrarySort;
   showEmptyCollections: boolean;
   defaultCollectionId: string | null;
-  /** Preferences format version (2 = Blue became the default theme). */
+  /** Preferences format version (2 = Blue became the default theme, 3 = reader follows the theme). */
   v?: number;
 }

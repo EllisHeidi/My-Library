@@ -4,8 +4,8 @@ import { useAuth } from './AuthContext';
 
 export const DEFAULT_PREFERENCES: Preferences = {
   theme: 'blue',
-  readerTint: 'original',
-  readerChrome: 'dark',
+  readerTint: 'auto',
+  readerChrome: 'auto',
   readingMode: 'continuous',
   defaultZoom: 'fit-width',
   rememberPosition: true,
@@ -13,18 +13,23 @@ export const DEFAULT_PREFERENCES: Preferences = {
   librarySort: 'added',
   showEmptyCollections: true,
   defaultCollectionId: null,
-  v: 2,
+  v: 3,
 };
 
 /**
- * Version 1 saved every preference, including the old default theme (dark), the
- * first time any setting changed. Drop that theme so Blue, the new default, applies.
+ * Older versions saved every preference the first time any setting changed, so the
+ * old defaults look like choices. Drop them so the newer defaults apply:
+ *  v1 → v2: the old default theme (dark), so Blue applies.
+ *  v2 → v3: the reader's interface and original page tone, so the reader follows the theme.
  */
 function upgrade(saved: Partial<Preferences>): Partial<Preferences> {
-  if ((saved.v ?? 1) >= 2) return saved;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { theme, ...rest } = saved;
-  return { ...rest, v: 2 };
+  const v = saved.v ?? 1;
+  if (v >= 3) return saved;
+  const next: Partial<Preferences> = { ...saved, v: 3 };
+  if (v < 2) delete next.theme;
+  delete next.readerChrome;
+  if (next.readerTint === 'original') delete next.readerTint;
+  return next;
 }
 
 const STORAGE_KEY = 'rr.preferences';

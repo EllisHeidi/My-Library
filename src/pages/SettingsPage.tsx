@@ -204,24 +204,26 @@ export function SettingsPage() {
             <option value="150">150%</option>
           </select>
         </Row>
-        <Row label="Page tone" hint="Night inverts pages for reading in the dark; images are tinted too.">
+        <Row label="Page tone" hint="Night inverts pages for reading in the dark; images are tinted too. Auto uses Night in Dark mode.">
           <Segmented<ReaderTint>
             label="Page tone"
             value={prefs.readerTint}
             onChange={(v) => setPref('readerTint', v)}
             options={[
+              { value: 'auto', label: 'Auto' },
               { value: 'original', label: 'Original' },
               { value: 'sepia', label: 'Sepia' },
               { value: 'dim', label: 'Night' },
             ]}
           />
         </Row>
-        <Row label="Reader interface">
+        <Row label="Reader interface" hint="Auto matches the app theme.">
           <Segmented
             label="Reader interface"
             value={prefs.readerChrome}
             onChange={(v) => setPref('readerChrome', v)}
             options={[
+              { value: 'auto', label: 'Auto' },
               { value: 'dark', label: 'Dark' },
               { value: 'light', label: 'Light' },
             ]}
