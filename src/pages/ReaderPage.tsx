@@ -697,7 +697,9 @@ export default function ReaderPage() {
   const pct = numPages ? (page / numPages) * 100 : 0;
   const visibleRange = mode === 'continuous' ? [page - 2, page + 3] : [page, page];
   // Auto: the reader's controls follow the app theme.
-  const chromeTheme = prefs.readerChrome === 'auto' ? resolvedTheme : prefs.readerChrome;
+  // A light reader always uses the Blue room's colours (cream and navy), never the old burgundy.
+  const chosenChrome = prefs.readerChrome === 'auto' ? resolvedTheme : prefs.readerChrome;
+  const chromeTheme = chosenChrome === 'dark' ? 'dark' : 'blue';
   const pagesBg = chromeTheme === 'dark' ? 'bg-[#0c0f13]' : 'bg-[#e6e0d5]';
 
   return (

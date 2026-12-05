@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Heart, LayoutGrid, List, Plus, Search, X } from 'lucide-react';
+import { Heart, LayoutGrid, LibraryBig, List, Plus, Search, X } from 'lucide-react';
 import { useLibrary } from '@/contexts/LibraryContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useUploads } from '@/contexts/UploadContext';
 import { BookCard, BookRow } from '@/components/books/BookCard';
+import { Bookshelf } from '@/components/books/Bookshelf';
+import { SurpriseButton } from '@/components/books/SurpriseDialog';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageLoader } from '@/components/ui/Spinner';
@@ -168,9 +170,12 @@ export function LibraryPage({ preset }: { preset?: Preset }) {
         }
         intro={copy?.intro ?? `${pluralise(books.length, 'volume')}, carefully kept.`}
         actions={
-          <button className="btn btn-primary" onClick={() => openDialog()}>
-            <Plus size={15} /> Add books
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            {books.length > 0 && (!preset || preset === 'want') && <SurpriseButton />}
+            <button className="btn btn-primary" onClick={() => openDialog()}>
+              <Plus size={15} /> Add books
+            </button>
+          </div>
         }
       />
 
@@ -243,6 +248,9 @@ export function LibraryPage({ preset }: { preset?: Preset }) {
               <button aria-pressed={layout === 'list'} onClick={() => setPref('libraryLayout', 'list')} aria-label="List view">
                 <List size={13} />
               </button>
+              <button aria-pressed={layout === 'shelf'} onClick={() => setPref('libraryLayout', 'shelf')} aria-label="Bookshelf view" title="Bookshelf">
+                <LibraryBig size={13} />
+              </button>
             </div>
           </div>
         </div>
@@ -278,7 +286,9 @@ export function LibraryPage({ preset }: { preset?: Preset }) {
             {pluralise(visible.length, 'book')}
             {filtersActive && ' found'}
           </p>
-          {layout === 'grid' ? (
+          {layout === 'shelf' ? (
+            <Bookshelf books={visible} />
+          ) : layout === 'grid' ? (
             <div className="grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 sm:gap-x-8 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
               {visible.map((b, i) => (
                 <BookCard key={b.id} book={b} index={i} />

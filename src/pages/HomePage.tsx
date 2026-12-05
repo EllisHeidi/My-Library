@@ -5,6 +5,7 @@ import { useLibrary } from '@/contexts/LibraryContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUploads } from '@/contexts/UploadContext';
 import { BookCover } from '@/components/books/BookCover';
+import { SurpriseButton } from '@/components/books/SurpriseDialog';
 import { PageLoader } from '@/components/ui/Spinner';
 import { byDay, lastNDays, streak, useActivity } from '@/hooks/useActivity';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
@@ -252,9 +253,12 @@ export function HomePage() {
           <section className="animate-rise" style={{ animationDelay: '160ms' }}>
             <div className="mb-5 flex items-end justify-between gap-4">
               <h2 className="display text-3xl sm:text-4xl">Recently Added</h2>
-              <Link to="/library" className="serif group flex items-center gap-2 text-[17px] text-ink">
-                View Library <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-              </Link>
+              <div className="flex items-center gap-4 sm:gap-6">
+                <SurpriseButton className="btn btn-ghost btn-sm" />
+                <Link to="/library" className="serif group hidden items-center gap-2 text-[17px] text-ink sm:flex">
+                  View Library <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+                </Link>
+              </div>
             </div>
             <div className="scroll-x -mx-5 flex gap-6 px-5 pt-2 pb-6 sm:-mx-8 sm:gap-8 sm:px-8 lg:mx-0 lg:px-0">
               {recent.map((b) => (

@@ -243,6 +243,7 @@ export function SettingsPage() {
             options={[
               { value: 'grid', label: 'Grid' },
               { value: 'list', label: 'List' },
+              { value: 'shelf', label: 'Shelf' },
             ]}
           />
         </Row>
