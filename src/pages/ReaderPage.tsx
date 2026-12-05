@@ -185,19 +185,23 @@ export default function ReaderPage() {
   }, [loadState]);
 
   const narrow = box.w < 640;
+  // Touch screens (tablets, phones): pages get the space, with slim margins.
+  const isTouch = useMemo(() => window.matchMedia('(any-pointer: coarse)').matches, []);
   // Two facing pages, like an open book, in page-by-page mode on a wide landscape screen.
-  const spread = mode === 'single' && prefs.spread !== false && !narrow && box.w >= 820 && box.w > box.h * 1.1 && numPages > 1;
+  // On tablets the text would be small, so one big page is the default there; the spread is opt-in.
+  const spreadOn = prefs.spread ?? !isTouch;
+  const spread = mode === 'single' && spreadOn && !narrow && box.w >= 820 && box.w > box.h * 1.1 && numPages > 1;
   const scale = useMemo(() => {
     if (!box.w) return 1;
-    const padX = narrow ? 12 : 96;
-    const padY = narrow ? 24 : 120;
+    const padX = narrow ? 12 : isTouch ? 32 : 96;
+    const padY = narrow ? 24 : isTouch ? 40 : 120;
     // A spread always fits the screen (both pages fully visible) unless a zoom % is chosen.
     if (spread && typeof zoom !== 'number') return Math.min((box.w - padX) / 2 / estimate.w, (box.h - padY) / estimate.h);
     const fitWidth = Math.min(box.w - padX, MAX_FIT_WIDTH_PX) / estimate.w;
     if (zoom === 'fit-width') return fitWidth;
     if (zoom === 'fit-page') return Math.min(fitWidth, (box.h - padY) / estimate.h);
     return (zoom / 100) * CSS_UNITS;
-  }, [box, estimate, zoom, narrow, spread]);
+  }, [box, estimate, zoom, narrow, spread, isTouch]);
   const percent = Math.round((scale / CSS_UNITS) * 100);
 
   const zoomBy = (dir: 1 | -1) => {
@@ -586,7 +590,7 @@ export default function ReaderPage() {
   const turnRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   // Page-by-page and nothing to pan sideways: horizontal swipes turn pages.
-  const fitsWidth = box.w > 0 && estimate.w * scale * (mode === 'single' && spread ? 2 : 1) + (narrow ? 12 : 96) <= box.w + 2;
+  const fitsWidth = box.w > 0 && estimate.w * scale * (mode === 'single' && spread ? 2 : 1) + (narrow ? 12 : isTouch ? 32 : 96) <= box.w + 2;
   const pagesFit = mode === 'single' && fitsWidth;
   const resetDrag = (animate: boolean) => {
     const el = turnRef.current;
@@ -767,7 +771,7 @@ export default function ReaderPage() {
                             <input
                               type="checkbox"
                               className="h-4 w-4 shrink-0 accent-[var(--rust)]"
-                              checked={prefs.spread !== false}
+                              checked={spreadOn}
                               onChange={(e) => setPref('spread', e.target.checked)}
                             />
                           </label>
@@ -882,7 +886,7 @@ export default function ReaderPage() {
           {ready && doc && (
             <div
               ref={listRef}
-              className={`mx-auto flex w-max min-w-full flex-col items-center ${narrow ? 'px-1.5' : 'px-12'} ${mode === 'single' ? 'min-h-full justify-center py-20' : 'pt-20 pb-28'}`}
+              className={`mx-auto flex w-max min-w-full flex-col items-center ${narrow ? 'px-1.5' : isTouch ? 'px-4' : 'px-12'} ${mode === 'single' ? 'min-h-full justify-center py-20' : 'pt-20 pb-28'}`}
             >
               {mode === 'single' ? (
                 <div

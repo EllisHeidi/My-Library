@@ -11,8 +11,17 @@ export function PwaPrompt() {
     updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(_url, reg) {
-      // Check for a new deployment every hour while the app is open.
-      if (reg) setInterval(() => reg.update().catch(() => undefined), 60 * 60 * 1000);
+      if (!reg) return;
+      const check = () => {
+        if (navigator.onLine) reg.update().catch(() => undefined);
+      };
+      // Check for a new deployment every hour while the app is open, and whenever you
+      // come back to it (tablets keep the app open in the background for days).
+      setInterval(check, 60 * 60 * 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') check();
+      });
+      window.addEventListener('focus', check);
     },
   });
 
